@@ -104,32 +104,40 @@ export function PullToRefresh({
     };
   }, []);
 
+  const progress = Math.min(1, y / READY);
+  const ease =
+    state !== "pulling" && "transition-all duration-200 ease-out motion-reduce:transition-none";
   return (
     <>
-      {state !== "idle" && (
-        <div
-          className="absolute inset-x-0 top-0 flex h-14 items-center justify-center text-text-muted"
-          style={{ opacity: Math.min(1, y / READY) }}
-        >
-          {state === "refreshing" ? (
-            <span role="status" aria-label="Refreshing">
-              <SpinnerIos20Regular className="animate-spin" />
-            </span>
-          ) : (
-            <ArrowDown20Regular
-              aria-hidden="true"
-              className={twMerge("transition-transform", y >= READY && "rotate-180")}
-            />
-          )}
-        </div>
-      )}
+      {/* What is under the content, seen while it is pulled down. */}
+      <div
+        className={twMerge("absolute inset-x-0 top-0 overflow-hidden bg-sidebar text-text-muted", ease)}
+        style={{ height: y }}
+      >
+        {state !== "idle" && (
+          <div className="flex h-14 items-center justify-center" style={{ opacity: progress }}>
+            {state === "refreshing" ? (
+              <span role="status" aria-label="Refreshing">
+                <SpinnerIos20Regular className="animate-spin" />
+              </span>
+            ) : (
+              // Turns with the finger. Pointing up means it can be let go.
+              <ArrowDown20Regular
+                aria-hidden="true"
+                style={{ transform: `rotate(${Math.max(0, progress - 0.5) * 360}deg)` }}
+              />
+            )}
+          </div>
+        )}
+      </div>
       <div
         ref={content}
-        className={
-          state === "pulling"
-            ? undefined
-            : "transition-transform duration-200 motion-reduce:transition-none"
-        }
+        className={twMerge(
+          "relative bg-content",
+          y > 0 &&
+            "shadow-[0_-1px_0_var(--line-strong),0_-3px_10px_rgb(0_0_0/0.12)] dark:shadow-[0_-1px_0_var(--line-strong),0_-3px_10px_rgb(0_0_0/0.45)]",
+          ease,
+        )}
         style={{ transform: y ? `translateY(${y}px)` : undefined }}
       >
         {children}
