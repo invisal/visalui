@@ -1,5 +1,4 @@
 import { ScrollArea } from "@base-ui/react/scroll-area";
-import { Search20Regular } from "@fluentui/react-icons";
 import {
   createContext,
   useContext,
@@ -15,7 +14,6 @@ import {
 } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "./button";
-import { Input } from "./input";
 
 type SidebarState = {
   id: string;
@@ -205,26 +203,6 @@ export function SidebarItem({
         <span className={twMerge("text-xs font-normal text-text-muted tabular-nums", fade)}>{trailing}</span>
       )}
     </a>
-  );
-}
-
-/** Filters the items below it. Its icon and text line up with theirs. */
-export function SidebarSearch({ className, ...props }: ComponentProps<"input">) {
-  return (
-    <div className="relative shrink-0">
-      <Search20Regular
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1.5 left-2 text-text-muted"
-      />
-      <Input
-        type="search"
-        className={twMerge(
-          "pl-9.5 [&::-webkit-search-cancel-button]:hidden",
-          className,
-        )}
-        {...props}
-      />
-    </div>
   );
 }
 

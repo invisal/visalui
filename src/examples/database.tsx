@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from "react";
 import { Breadcrumb, BreadcrumbItem } from "../components/breadcrumb";
 import { Button } from "../components/button";
+import { SearchInput } from "../components/input";
 import {
   Layout,
   LayoutBody,
@@ -30,7 +31,6 @@ import {
   Sidebar,
   SidebarItem,
   SidebarScroll,
-  SidebarSearch,
   SidebarSeparator,
   SidebarSkeleton,
   SidebarTrigger,
@@ -39,11 +39,13 @@ import {
   Table,
   TableCell,
   TableCorner,
+  TableFrame,
   TableHead,
   TableRow,
   TableRowNumber,
 } from "../components/table";
 import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
+import { ThemeSwitcher } from "../components/theme-switcher";
 import { databases, queries, tables } from "./database-data";
 import { linkTo, usePath } from "./navigation";
 
@@ -142,6 +144,10 @@ function QueryView({ name }: { name: string }) {
 
 /** The front page: its own menu, and the databases to choose from. */
 function Home() {
+  const [search, setSearch] = useState("");
+  const found = databases.filter(({ name }) =>
+    name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
   return (
     <>
       <Sidebar collapse="hidden">
@@ -167,43 +173,68 @@ function Home() {
         <LayoutHeader>
           <SidebarTrigger />
           <h1 className="font-medium">Databases</h1>
-          <Button variant="primary" className="ml-auto">
-            <Add16Regular />
-            New database
-          </Button>
+          <ThemeSwitcher className="ml-auto" />
         </LayoutHeader>
-        <LayoutBody>
-          <Table>
-            <thead>
-              <tr>
-                <TableHead>Name</TableHead>
-                <TableHead>Engine</TableHead>
-                <TableHead numeric>Size</TableHead>
-                <TableHead>Region</TableHead>
-                <TableHead>Last backup</TableHead>
-              </tr>
-            </thead>
-            <tbody>
-              {databases.map((database) => (
-                <TableRow key={database.name}>
-                  <TableCell>
-                    <a
-                      {...linkTo(`/database/${database.name}`)}
-                      className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      {database.name}
-                    </a>
-                  </TableCell>
-                  <TableCell>{database.engine}</TableCell>
-                  <TableCell numeric>{database.size}</TableCell>
-                  <TableCell>{database.region}</TableCell>
-                  <TableCell className={database.backup ? "" : "text-text-muted"}>
-                    {database.backup ?? "Never"}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </tbody>
-          </Table>
+        <LayoutBody className="p-6">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6">
+            {/* Space for the banner. Its content is still to come. */}
+            <div className="h-36 rounded-lg bg-sidebar" />
+            <section aria-label="Databases" className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <SearchInput
+                  className="w-64 shrink"
+                  aria-label="Search databases"
+                  placeholder="Search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                <Button variant="primary" className="ml-auto">
+                  <Add16Regular />
+                  New database
+                </Button>
+              </div>
+              <TableFrame>
+                <Table>
+                  <thead>
+                    <tr>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Engine</TableHead>
+                      <TableHead numeric>Size</TableHead>
+                      <TableHead>Region</TableHead>
+                      <TableHead>Last backup</TableHead>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {found.map((database) => (
+                      <TableRow key={database.name}>
+                        <TableCell>
+                          <a
+                            {...linkTo(`/database/${database.name}`)}
+                            className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          >
+                            {database.name}
+                          </a>
+                        </TableCell>
+                        <TableCell>{database.engine}</TableCell>
+                        <TableCell numeric>{database.size}</TableCell>
+                        <TableCell>{database.region}</TableCell>
+                        <TableCell className={database.backup ? "" : "text-text-muted"}>
+                          {database.backup ?? "Never"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {found.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-text-muted">
+                          No database matches “{search}”.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </tbody>
+                </Table>
+              </TableFrame>
+            </section>
+          </div>
         </LayoutBody>
       </LayoutContent>
     </>
@@ -252,7 +283,7 @@ function Explorer({ database }: { database: string }) {
   return (
     <>
       <Sidebar collapse="hidden" level={1}>
-        <SidebarSearch
+        <SearchInput
           aria-label="Search tables and queries"
           placeholder="Search"
           value={search}
@@ -317,6 +348,7 @@ function Explorer({ database }: { database: string }) {
             <BreadcrumbItem {...linkTo("/database")}>Databases</BreadcrumbItem>
             <BreadcrumbItem>{database}</BreadcrumbItem>
           </Breadcrumb>
+          <ThemeSwitcher className="ml-auto" />
         </LayoutHeader>
         <Tabs value={active} onValueChange={setActive}>
           <TabList aria-label="Open tabs">

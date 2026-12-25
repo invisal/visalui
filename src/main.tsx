@@ -6,16 +6,10 @@ import "./theme.css";
 
 const Example = location.pathname === "/email" ? MailExample : DatabaseExample;
 
-// Preview only: both themes at once.
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <div className="grid h-dvh grid-cols-1 grid-rows-2">
-      <div className="min-h-0">
-        <Example />
-      </div>
-      <div className="dark min-h-0">
-        <Example />
-      </div>
+    <div className="h-dvh">
+      <Example />
     </div>
   </StrictMode>,
 );

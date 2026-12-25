@@ -28,6 +28,7 @@ import {
   SidebarTrigger,
 } from "../components/sidebar";
 import { SplitView, SplitViewPane } from "../components/split-view";
+import { ThemeSwitcher } from "../components/theme-switcher";
 
 const emails = [
   {
@@ -170,6 +171,7 @@ export function MailExample() {
               <Button variant="ghost" size="icon" aria-label="Delete">
                 <Delete16Regular />
               </Button>
+              <ThemeSwitcher />
             </LayoutHeader>
             <LayoutBody key={selected} className="p-6">
               <article className="max-w-2xl">

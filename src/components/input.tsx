@@ -1,3 +1,4 @@
+import { Search20Regular } from "@fluentui/react-icons";
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -16,5 +17,22 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
       )}
       {...props}
     />
+  );
+}
+
+/** In a sidebar, the icon and text line up with the items below. className sets the width. */
+export function SearchInput({ className, ...props }: ComponentProps<"input">) {
+  return (
+    <div className={twMerge("relative shrink-0", className)}>
+      <Search20Regular
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1.5 left-2 text-text-muted"
+      />
+      <Input
+        type="search"
+        className="pl-9.5 [&::-webkit-search-cancel-button]:hidden"
+        {...props}
+      />
+    </div>
   );
 }

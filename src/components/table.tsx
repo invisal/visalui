@@ -6,7 +6,10 @@ type TableProps = ComponentProps<"table"> & {
   variant?: "list" | "grid";
 };
 
-/** Put it straight in LayoutBody: rows reach the edges and the header stays in view. */
+/**
+ * Straight in LayoutBody, rows reach the edges and the header stays in view.
+ * In a TableFrame, it sits on the page like a card.
+ */
 export function Table({ variant = "list", className, ...props }: TableProps) {
   return (
     <table
@@ -15,6 +18,23 @@ export function Table({ variant = "list", className, ...props }: TableProps) {
         // Separate borders, because collapsed ones scroll away from a sticky header.
         "group/table w-full min-w-max border-separate border-spacing-0 text-left",
         "data-grid:w-max data-grid:font-mono data-grid:text-[13px]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Detaches a table from the page edges. For overview pages with other content around it. */
+export function TableFrame({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={twMerge(
+        "overflow-x-auto rounded-lg border border-line",
+        "[&_th]:bg-sidebar",
+        // Lines inside are lighter than the frame, which closes the outer edges.
+        "[&_:is(th,td)]:border-r [&_:is(th,td)]:border-line-soft",
+        "[&_:is(th,td):last-child]:border-r-0 [&_tbody_tr:last-child>*]:border-b-0",
         className,
       )}
       {...props}
