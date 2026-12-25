@@ -6,35 +6,57 @@
 
 /* In both themes the content is lighter than the sidebar, so the eye goes to it. */
 :root {
+  color-scheme: light;
   --sidebar: oklch(0.967 0.005 250);
-  --selected: oklch(0.914 0.013 250);
+  --sidebar-selected: oklch(0.914 0.013 250);
+  --selected: oklch(0.948 0.004 250);
   --content: oklch(1 0 0);
   --line: oklch(0.91 0.008 250);
   --text: oklch(0.25 0.018 255);
   --text-muted: oklch(0.5 0.022 252);
-  --primary: oklch(0.25 0.018 255);
-  --primary-hover: oklch(0.35 0.02 255);
+  --control: oklch(1 0 0);
+  --control-hover: oklch(0.975 0.003 250);
+  --control-line: oklch(0.25 0.018 255 / 0.18);
+  --raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.4),
+    0 1px 2px rgb(20 30 45 / 0.2);
+  --raised-soft:
+    inset 0 -1px 0 rgb(20 30 45 / 0.1), 0 1px 2px rgb(20 30 45 / 0.09);
+  --primary: oklch(0.31 0.022 255);
+  --primary-hover: oklch(0.38 0.024 255);
   --on-primary: oklch(1 0 0);
   --danger: oklch(0.55 0.2 27);
   --danger-hover: oklch(0.49 0.185 27);
   --on-danger: oklch(1 0 0);
-  --focus: oklch(0.55 0.17 255);
+  --accent: oklch(0.55 0.17 255);
 }
 
 .dark {
+  color-scheme: dark;
   --sidebar: oklch(0.19 0.014 255);
-  --selected: oklch(0.285 0.026 255);
+  --sidebar-selected: oklch(0.285 0.026 255);
+  --selected: oklch(0.28 0.012 255);
   --content: oklch(0.23 0.015 255);
   --line: oklch(0.305 0.018 255);
   --text: oklch(0.93 0.008 250);
   --text-muted: oklch(0.71 0.018 250);
+  --control: oklch(0.32 0.018 255);
+  --control-hover: oklch(0.36 0.02 255);
+  --control-line: transparent;
+  /* Shadows barely show on dark, so depth comes from a lit top edge and a dark rim. */
+  --raised:
+    inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -1px 0 rgb(0 0 0 / 0.32),
+    0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.4);
+  --raised-soft:
+    inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.35);
   --primary: oklch(0.93 0.008 250);
   --primary-hover: oklch(0.84 0.012 250);
   --on-primary: oklch(0.2 0.015 255);
   --danger: oklch(0.55 0.19 27);
   --danger-hover: oklch(0.49 0.175 27);
   --on-danger: oklch(1 0 0);
-  --focus: oklch(0.7 0.14 250);
+  --accent: oklch(0.7 0.14 250);
 }
 
 @theme {
@@ -44,22 +66,33 @@
 
 @theme inline {
   --color-sidebar: var(--sidebar);
+  --color-sidebar-selected: var(--sidebar-selected);
   --color-selected: var(--selected);
   --color-content: var(--content);
   --color-line: var(--line);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
+  --shadow-raised: var(--raised);
+  --shadow-raised-soft: var(--raised-soft);
+  --color-control: var(--control);
+  --color-control-hover: var(--control-hover);
+  --color-control-line: var(--control-line);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-danger: var(--danger);
   --color-danger-hover: var(--danger-hover);
   --color-on-danger: var(--on-danger);
-  --color-focus: var(--focus);
+  --color-accent: var(--accent);
 }
 
 /* Set on body, not html: Tailwind's spacing is based on the html size. */
 @layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--text) 25%, transparent) transparent;
+  }
+
   body {
     @apply text-sm;
   }
