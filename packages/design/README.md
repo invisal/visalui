@@ -54,6 +54,18 @@ With a router, give links its own link component, so the page does not reload:
 
 Icons come from `@fluentui/react-icons`: 20px in navigation, 16px in buttons.
 
+## Pull to refresh
+
+Only `LayoutBody` scrolls, so on a phone the browser's own pull to refresh may not
+work. Give it `onRefresh` to have one that does not reload the page:
+
+```tsx
+<LayoutBody onRefresh={async () => { await loadEmails(); }}>…</LayoutBody>
+```
+
+Return a message to say what went wrong. If it throws, a toast says "Something went
+wrong. Try again." and the error goes to the console.
+
 ## Dialogs
 
 ```tsx

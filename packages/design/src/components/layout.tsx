@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
+import { PullToRefresh, type Refresh } from "./pull-to-refresh";
 import { SidebarProvider } from "./sidebar";
 
 type LayoutProps = ComponentProps<"div"> & {
@@ -50,12 +51,31 @@ export function LayoutHeader({ className, ...props }: ComponentProps<"header">) 
   );
 }
 
-export function LayoutBody({ className, ...props }: ComponentProps<"div">) {
+type LayoutBodyProps = ComponentProps<"div"> & {
+  /**
+   * Turns on pull to refresh for touch, for when the page itself does not scroll.
+   * Return a message to say what went wrong. The children are put in a div.
+   */
+  onRefresh?: Refresh;
+};
+
+export function LayoutBody({
+  onRefresh,
+  className,
+  children,
+  ...props
+}: LayoutBodyProps) {
   return (
     <div
       className={twMerge("relative min-h-0 flex-1 overflow-y-auto", className)}
       {...props}
-    />
+    >
+      {onRefresh ? (
+        <PullToRefresh onRefresh={onRefresh}>{children}</PullToRefresh>
+      ) : (
+        children
+      )}
+    </div>
   );
 }
 
