@@ -1,0 +1,18 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { ComponentsPage } from "./components";
+import { DatabaseExample } from "./database";
+import { MailExample } from "./mail";
+import "./main.css";
+
+const examples = { email: MailExample, components: ComponentsPage };
+const [, name] = location.pathname.split("/");
+const Example = examples[name as keyof typeof examples] ?? DatabaseExample;
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <div className="h-dvh">
+      <Example />
+    </div>
+  </StrictMode>,
+);

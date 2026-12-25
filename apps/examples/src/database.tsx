@@ -17,25 +17,23 @@ import {
   Table20Regular,
 } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
-import { Breadcrumb, BreadcrumbItem } from "../components/breadcrumb";
-import { Button } from "../components/button";
-import { SearchInput } from "../components/input";
 import {
+  Breadcrumb,
+  BreadcrumbItem,
+  Button,
   Layout,
   LayoutBody,
   LayoutContent,
   LayoutFooter,
   LayoutHeader,
-} from "../components/layout";
-import {
+  SearchInput,
   Sidebar,
   SidebarItem,
   SidebarScroll,
   SidebarSeparator,
   SidebarSkeleton,
   SidebarTrigger,
-} from "../components/sidebar";
-import {
+  Tab,
   Table,
   TableCell,
   TableCorner,
@@ -43,9 +41,11 @@ import {
   TableHead,
   TableRow,
   TableRowNumber,
-} from "../components/table";
-import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
-import { ThemeSwitcher } from "../components/theme-switcher";
+  TabList,
+  TabPanel,
+  Tabs,
+  ThemeSwitcher,
+} from "@visaldb/design";
 import { databases, queries, tables } from "./database-data";
 import { OverviewBanner } from "./overview-banner";
 import { linkTo, usePath } from "./navigation";

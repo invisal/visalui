@@ -9,15 +9,10 @@ export default defineConfig({
     {
       name: "theme",
       generateBundle() {
-        // Tailwind skips node_modules, so the theme points it at the class names.
         const theme = readFileSync("src/theme.css", "utf8");
-        const lastImport = theme.lastIndexOf("@import");
-        const end = theme.indexOf("\n", lastImport) + 1;
-        this.emitFile({
-          type: "asset",
-          fileName: "theme.css",
-          source: `${theme.slice(0, end)}\n@source "./index.js";\n${theme.slice(end)}`,
-        });
+        // The class names end up in one file.
+        const source = theme.replace('@source "./components"', '@source "./index.js"');
+        this.emitFile({ type: "asset", fileName: "theme.css", source });
       },
     },
   ],

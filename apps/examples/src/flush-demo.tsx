@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button } from "../components/button";
+import { Button } from "@visaldb/design";
 import type { FlushStatus } from "./flush-scene";
 import { PixelBanner } from "./pixel-banner";
 

@@ -13,21 +13,21 @@ import {
   Receipt20Regular,
   Send20Regular,
 } from "@fluentui/react-icons";
-import { Button } from "../components/button";
 import {
+  Button,
   Layout,
   LayoutBody,
   LayoutContent,
   LayoutHeader,
-} from "../components/layout";
-import {
   Sidebar,
   SidebarItem,
   SidebarSeparator,
   SidebarTrigger,
-} from "../components/sidebar";
-import { SplitView, SplitViewBack, SplitViewPane } from "../components/split-view";
-import { ThemeSwitcher } from "../components/theme-switcher";
+  SplitView,
+  SplitViewBack,
+  SplitViewPane,
+  ThemeSwitcher,
+} from "@visaldb/design";
 import { goBack, linkTo, usePath } from "./navigation";
 
 const emails = [

@@ -1,7 +1,6 @@
 import { Ram16Regular, VehicleTruckProfile16Regular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
-import { DotChart, type DotPoint } from "../components/dot-chart";
-import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
+import { DotChart, type DotPoint, Tab, TabList, TabPanel, Tabs } from "@visaldb/design";
 import { FlushDemo } from "./flush-demo";
 
 const limit = 8;

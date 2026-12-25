@@ -201,6 +201,7 @@ export function SidebarScroll({ children }: { children: ReactNode }) {
   return (
     <ScrollArea.Root className="relative -mx-3 flex min-h-8 shrink flex-col">
       <ScrollArea.Viewport
+        data-sidebar-scroll=""
         className="min-h-0 overscroll-contain px-3 outline-none"
         style={{
           // Fades whichever edge has more items beyond it.
@@ -241,7 +242,13 @@ export function SidebarItem({
   const { collapsed } = useSidebar();
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
-    if (active) ref.current?.scrollIntoView({ block: "nearest" });
+    // Not scrollIntoView, which would also scroll the page around the sidebar.
+    const list = ref.current?.closest("[data-sidebar-scroll]");
+    if (!active || !list) return;
+    const item = ref.current!.getBoundingClientRect();
+    const view = list.getBoundingClientRect();
+    if (item.top < view.top) list.scrollTop -= view.top - item.top;
+    else if (item.bottom > view.bottom) list.scrollTop += item.bottom - view.bottom;
   }, [active]);
   const fade =
     "transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0 motion-reduce:transition-none";

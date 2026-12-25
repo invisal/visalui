@@ -1,6 +1,9 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
+/* Tailwind skips packages, so this points it at the class names. */
+@source "./components";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* In both themes the content is lighter than the sidebar, so the eye goes to it. */
