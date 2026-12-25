@@ -1,4 +1,6 @@
+import { Drawer } from "@base-ui/react/drawer";
 import { ScrollArea } from "@base-ui/react/scroll-area";
+import { Navigation20Regular } from "@fluentui/react-icons";
 import {
   createContext,
   useContext,
@@ -7,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
@@ -17,8 +20,12 @@ import { Button } from "./button";
 
 type SidebarState = {
   id: string;
+  /** On a small screen the sidebar is a drawer over the content. */
+  small: boolean;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  /** Only on larger screens. A closed drawer is gone, not collapsed. */
   collapsed: boolean;
-  setCollapsed: (collapsed: boolean) => void;
   /** The menu level shown last, to know which way the next one slides. */
   lastLevel: RefObject<number | null>;
 };
@@ -31,6 +38,14 @@ export function useSidebar() {
   return state;
 }
 
+// The same width as Tailwind's max-md.
+const smallScreen = matchMedia("(width < 48rem)");
+
+function subscribe(onChange: () => void) {
+  smallScreen.addEventListener("change", onChange);
+  return () => smallScreen.removeEventListener("change", onChange);
+}
+
 export function SidebarProvider({
   defaultCollapsed = false,
   children,
@@ -39,11 +54,22 @@ export function SidebarProvider({
   children: ReactNode;
 }) {
   const id = useId();
-  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const small = useSyncExternalStore(subscribe, () => smallScreen.matches);
+  const [expanded, setExpanded] = useState(!defaultCollapsed);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // So the drawer is not still open after turning a tablet and back.
+  if (!small && drawerOpen) setDrawerOpen(false);
   const lastLevel = useRef<number | null>(null);
   const state = useMemo(
-    () => ({ id, collapsed, setCollapsed, lastLevel }),
-    [id, collapsed],
+    () => ({
+      id,
+      small,
+      open: small ? drawerOpen : expanded,
+      setOpen: small ? setDrawerOpen : setExpanded,
+      collapsed: !small && !expanded,
+      lastLevel,
+    }),
+    [id, small, drawerOpen, expanded],
   );
   return <SidebarContext value={state}>{children}</SidebarContext>;
 }
@@ -61,7 +87,10 @@ type SidebarProps = ComponentProps<"aside"> & {
   level?: number;
 };
 
-/** 240px wide when open. Icons do not move while it collapses. */
+/**
+ * 240px wide when open. Icons do not move while it collapses. On a small screen
+ * it is a drawer, which closes with a swipe, Escape, or by choosing an item.
+ */
 export function Sidebar({
   collapse = "icons",
   level = 0,
@@ -69,8 +98,38 @@ export function Sidebar({
   children,
   ...props
 }: SidebarProps) {
-  const { id, collapsed } = useSidebar();
+  const { id, small, open, setOpen, collapsed } = useSidebar();
   const hidden = collapse === "hidden";
+  const drawer = useRef<HTMLDivElement>(null);
+  if (small)
+    return (
+      <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
+        <Drawer.Portal>
+          <Drawer.Backdrop className="fixed inset-0 z-20 bg-black/40 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
+          <Drawer.Viewport className="fixed inset-0 z-20 flex">
+            <Drawer.Popup
+              ref={drawer}
+              id={id}
+              aria-label="Sidebar"
+              // Not the search field, which would bring up the keyboard.
+              initialFocus={drawer}
+              // Moves with transform, as Base UI does during a swipe. Tailwind's
+              // translate is a separate property, so the two would add up.
+              className="group/sidebar h-full w-72 max-w-[85vw] [transform:translateX(var(--drawer-swipe-movement-x))] border-r border-line bg-sidebar text-text shadow-xl outline-none transition-transform duration-200 ease-out data-ending-style:[transform:translateX(-100%)] data-starting-style:[transform:translateX(-100%)] data-swiping:duration-0 motion-reduce:transition-none"
+              onClick={(event) => {
+                if ((event.target as Element).closest("a")) setOpen(false);
+              }}
+            >
+              <Drawer.Content
+                className={twMerge("flex h-full flex-col gap-3 overflow-y-auto px-3 py-4", className)}
+              >
+                {children}
+              </Drawer.Content>
+            </Drawer.Popup>
+          </Drawer.Viewport>
+        </Drawer.Portal>
+      </Drawer.Root>
+    );
   return (
     <aside
       {...props}
@@ -187,7 +246,7 @@ export function SidebarItem({
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
       className={twMerge(
-        "flex h-8 shrink-0 scroll-my-7 items-center gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
+        "flex h-8 shrink-0 scroll-my-7 items-center max-md:h-11 gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
         "hover:bg-text/4 hover:text-text",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
         "aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-text",
@@ -218,7 +277,7 @@ export function SidebarSkeleton({ rows = 6 }: { rows?: number }) {
       <span className="sr-only">Loading</span>
       <div aria-hidden="true" className="flex flex-col gap-0.5">
         {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="flex h-8 items-center gap-2.5 px-2">
+          <div key={i} className="flex h-8 items-center gap-2.5 px-2 max-md:h-11">
             <div className="size-5 shrink-0 rounded-sm bg-text/8" />
             <div
               className={twMerge(
@@ -270,28 +329,33 @@ function PanelIcon({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-/** Works anywhere inside Layout. */
+/** Works anywhere inside Layout. A hamburger on small screens. */
 export function SidebarTrigger({
   className,
   onClick,
   ...props
 }: Omit<ComponentProps<typeof Button>, "children">) {
-  const { id, collapsed, setCollapsed } = useSidebar();
+  const { id, small, open, setOpen } = useSidebar();
   return (
     <Button
       variant="ghost"
       size="icon"
       aria-label="Sidebar"
-      aria-expanded={!collapsed}
+      aria-expanded={open}
       aria-controls={id}
-      className={twMerge("-ml-1 [&>svg]:size-5", className)}
+      className={twMerge(
+        "relative -ml-1 [&>svg]:size-5",
+        // A finger needs a bigger target than the button looks.
+        "max-md:after:absolute max-md:after:-inset-1.5",
+        className,
+      )}
       onClick={(event) => {
         onClick?.(event);
-        if (!event.defaultPrevented) setCollapsed(!collapsed);
+        if (!event.defaultPrevented) setOpen(!open);
       }}
       {...props}
     >
-      <PanelIcon collapsed={collapsed} />
+      {small ? <Navigation20Regular /> : <PanelIcon collapsed={!open} />}
     </Button>
   );
 }

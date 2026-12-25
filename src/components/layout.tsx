@@ -28,6 +28,8 @@ export function LayoutContent({ className, ...props }: ComponentProps<"main">) {
     <main
       className={twMerge(
         "my-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-content",
+        // Edge to edge on a small screen, where the sidebar is a drawer.
+        "max-md:m-0 max-md:rounded-none max-md:border-0",
         className,
       )}
       {...props}

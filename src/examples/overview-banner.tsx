@@ -62,7 +62,7 @@ function MemoryChart() {
             </div>
           ))}
         </dl>
-        <p className="px-4 text-text-muted">Last hour</p>
+        <p className="hidden px-4 text-text-muted @min-[440px]:block">Last hour</p>
       </div>
     </div>
   );
