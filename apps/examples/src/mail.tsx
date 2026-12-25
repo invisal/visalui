@@ -121,7 +121,7 @@ export function MailExample() {
       <MailSidebar />
       <LayoutContent>
         <SplitView showing={open ? "detail" : "list"}>
-          <SplitViewPane aria-label="Emails" className="w-80 flex-none">
+          <SplitViewPane aria-label="Emails" resizable saveAs="mail-list">
             <LayoutHeader>
               <SidebarTrigger />
               <h1 className="font-medium">Inbox</h1>

@@ -602,14 +602,14 @@ function SidebarItems() {
 
 function Panes() {
   return (
-    <Example name="A fixed and a flexible pane, with a header and footer" framed>
+    <Example name="Drag the line between them, or double-click it to reset" framed>
       <SplitView className="h-44">
-        <SplitViewPane aria-label="Fixed" className="w-40 flex-none">
-          <LayoutHeader>Fixed</LayoutHeader>
+        <SplitViewPane aria-label="List" resizable defaultWidth={200} minWidth={120}>
+          <LayoutHeader>List</LayoutHeader>
         </SplitViewPane>
-        <SplitViewPane aria-label="Flexible">
+        <SplitViewPane aria-label="Detail">
           <LayoutHeader>
-            Flexible
+            Detail
             <Button variant="ghost" size="icon" aria-label="Delete" className="ml-auto">
               <Delete16Regular />
             </Button>
