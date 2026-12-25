@@ -48,6 +48,7 @@ import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
 import { ThemeSwitcher } from "../components/theme-switcher";
 import { databases, queries, tables } from "./database-data";
 import { FlushBanner } from "./flush-banner";
+import { FlushDemo } from "./flush-demo";
 import { linkTo, usePath } from "./navigation";
 
 function TableView({ name }: { name: string }) {
@@ -143,6 +144,10 @@ function QueryView({ name }: { name: string }) {
   );
 }
 
+// Preview only, to compare the two banners: /database?banner=pixel
+const pixelBanner =
+  new URLSearchParams(location.search).get("banner") === "pixel";
+
 /** The front page: its own menu, and the databases to choose from. */
 function Home() {
   const [search, setSearch] = useState("");
@@ -177,7 +182,7 @@ function Home() {
           <ThemeSwitcher className="ml-auto" />
         </LayoutHeader>
         <LayoutBody>
-          <FlushBanner />
+          {pixelBanner ? <FlushDemo /> : <FlushBanner />}
           <section
             aria-label="Databases"
             className="mx-auto flex max-w-6xl flex-col gap-3 p-6"

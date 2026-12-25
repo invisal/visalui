@@ -166,7 +166,7 @@ function Scene() {
     <svg
       viewBox={`${left} ${top} ${right - left} ${bottom - top}`}
       role="img"
-      aria-label="A worker carries boxes from the databases to a stash. A truck takes the stash to object storage."
+      aria-label="A worker carries boxes from the databases to the write log. A truck takes the full log to object storage."
       className="flush mx-auto block h-full max-w-full overflow-visible"
     >
       <path className="grid-line" d={gridLines} />
@@ -195,7 +195,7 @@ function Scene() {
 
       <g transform={at(...bucketAt)}>
         <BucketFront />
-        <text y={labelY(22)}>Object Storage</text>
+        <text y={labelY(22)}>Storage</text>
       </g>
 
       <Block from={[-25, -25, 0]} to={[25, 25, 4]} />
@@ -206,7 +206,7 @@ function Scene() {
           </g>
         </g>
       ))}
-      <text y={labelY(25)}>Stash</text>
+      <text y={labelY(25)}>Write Log</text>
       <g>
         {sizes.map((size, i) => (
           <text key={size} y={labelY(25) + 20} className="size" style={{ animationName: `flush-size-${i}` }}>
