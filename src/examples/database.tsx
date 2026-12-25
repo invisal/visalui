@@ -47,7 +47,7 @@ import {
 import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
 import { ThemeSwitcher } from "../components/theme-switcher";
 import { databases, queries, tables } from "./database-data";
-import { FlushDemo } from "./flush-demo";
+import { OverviewBanner } from "./overview-banner";
 import { linkTo, usePath } from "./navigation";
 
 function TableView({ name }: { name: string }) {
@@ -177,7 +177,7 @@ function Home() {
           <ThemeSwitcher className="ml-auto" />
         </LayoutHeader>
         <LayoutBody>
-          <FlushDemo />
+          <OverviewBanner />
           <section
             aria-label="Databases"
             className="mx-auto flex max-w-6xl flex-col gap-3 p-6"

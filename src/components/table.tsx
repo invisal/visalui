@@ -30,10 +30,10 @@ export function TableFrame({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={twMerge(
-        "overflow-x-auto rounded-lg border border-line",
+        "overflow-x-auto rounded-lg border border-line-strong shadow-xs",
         "[&_th]:bg-sidebar",
         // Lines inside are lighter than the frame, which closes the outer edges.
-        "[&_:is(th,td)]:border-r [&_:is(th,td)]:border-line-soft",
+        "[&_:is(th,td)]:border-r [&_:is(th,td)]:border-line-strong/60",
         "[&_:is(th,td):last-child]:border-r-0 [&_tbody_tr:last-child>*]:border-b-0",
         className,
       )}

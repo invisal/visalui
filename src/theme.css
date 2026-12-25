@@ -12,7 +12,7 @@
   --selected: oklch(0.948 0.004 250);
   --content: oklch(1 0 0);
   --line: oklch(0.91 0.008 250);
-  --line-soft: oklch(0.948 0.005 250);
+  --line-strong: oklch(0.82 0.014 250);
   --text: oklch(0.31 0.02 255);
   --text-muted: oklch(0.5 0.022 252);
   --control: oklch(1 0 0);
@@ -39,7 +39,7 @@
   --selected: oklch(0.28 0.012 255);
   --content: oklch(0.23 0.015 255);
   --line: oklch(0.305 0.018 255);
-  --line-soft: oklch(0.268 0.016 255);
+  --line-strong: oklch(0.42 0.022 255);
   --text: oklch(0.93 0.008 250);
   --text-muted: oklch(0.71 0.018 250);
   --control: oklch(0.32 0.018 255);
@@ -87,7 +87,7 @@
   --color-selected: var(--selected);
   --color-content: var(--content);
   --color-line: var(--line);
-  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --shadow-raised: var(--raised);

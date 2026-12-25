@@ -134,8 +134,11 @@ function draw(
   rect(0, ground + 1, width, 4, "road");
   for (let x = 2; x < width; x += 14) rect(x, ground + 2, 6, 1, "dash");
   rect(0, ground + 5, width, height, "soil");
-  for (let i = 0; i < width / 5; i++)
-    rect((i * 41) % width, ground + 7 + ((i * 7) % 18), 2, 1, "speck");
+  for (let i = 0; i < width / 5; i++) {
+    // Looks random, but stays the same in every frame.
+    const scatter = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    rect(i * 5 + scatter * 3, ground + 7 + ((scatter * 977) % 18), 2, 1, "speck");
+  }
 
   const box = (x: number, y: number, red = false) => {
     rect(x, y, 8, 8, red ? "redDark" : "boxDark");
