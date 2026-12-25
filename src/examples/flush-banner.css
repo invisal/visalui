@@ -8,7 +8,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 
-  .grid-line { stroke: var(--line-soft); stroke-width: 1; }
+  .grid-line { fill: none; stroke: var(--line-soft); stroke-width: 1; }
   .top { fill: var(--content); }
   .left { fill: color-mix(in oklab, var(--content) 93%, var(--text)); }
   .right { fill: color-mix(in oklab, var(--content) 85%, var(--text)); }
@@ -42,8 +42,6 @@
   }
   .size:not(:last-child) { opacity: 0; }
 
-  .worker { transform: translate(-95px, -47.5px); }
-  .truck { transform: translate(62px, -31px); }
   .truck-back, .cargo { opacity: 0; }
 }
 
@@ -69,11 +67,6 @@
   }
 }
 
-@keyframes flush-walk {
-  0% { transform: translate(-152px, -76px); }
-  40%, 48% { transform: translate(-38px, -19px); }
-  90%, 100% { transform: translate(-152px, -76px); }
-}
 @keyframes flush-turn {
   0%, 43% { transform: scaleX(1); }
   46%, 93% { transform: scaleX(-1); }

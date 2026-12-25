@@ -1,11 +1,19 @@
 import type { ReactNode } from "react";
 import "./flush-banner.css";
-import { cargo, project, sizes, stash, timeline, type Point } from "./flush-timeline";
+import {
+  bucketAt,
+  cargo,
+  databaseAt,
+  project,
+  sizes,
+  stash,
+  timeline,
+  type Point,
+} from "./flush-timeline";
 
 /*
  * Everything is placed in 3D and projected onto the isometric grid:
- * x runs down to the right, y down to the left, z up. The stack of boxes is at
- * the origin, the database is up along -x and the bucket up along -y.
+ * x runs down to the right, y down to the left, z up.
  */
 const at = (...point: Point) => `translate(${project(point).join(" ")})`;
 const outline = (points: Point[]) =>
@@ -102,7 +110,7 @@ function BucketBack() {
     <>
       <Face shade="top" points={[[-22, -22, 40], [22, -22, 40], [22, 22, 40], [-22, 22, 40]]} />
       <Face shade="inside" points={[[-18, -18, 40], [18, -18, 40], [18, 18, 40], [-18, 18, 40]]} />
-      <path className="seam" d={`M${project([-18, -18, 40]).join(" ")}v24`} />
+      <path className="seam" d={`M${project([-18, -18, 40]).join(" ")}L${project([-18, -18, 16]).join(" ")}`} />
     </>
   );
 }
@@ -136,32 +144,35 @@ function Worker() {
   );
 }
 
+/** Below the nearest corner of a block that reaches this far from its middle. */
+const labelY = (reach: number) => project([reach, reach, 0])[1] + 20;
+
+const left = project(databaseAt)[0] - 60;
+const right = project(bucketAt)[0] + 64;
+const top = project([-22, bucketAt[1] - 22, 40])[1] - 36;
+const bottom =
+  Math.max(project(databaseAt)[1] + labelY(22), labelY(25) + 20) + 14;
+
+const gridLines = Array.from({ length: 151 }, (_, i) => (i - 75) * 24)
+  .map((n) =>
+    [[[n, -1800, 0], [n, 1800, 0]], [[-1800, n, 0], [1800, n, 0]]]
+      .map((line) => `M${line.map((point) => project(point as Point).join(" ")).join("L")}`)
+      .join(""),
+  )
+  .join("");
+
 function Scene() {
   return (
     <svg
-      viewBox="-250 -236 590 312"
+      viewBox={`${left} ${top} ${right - left} ${bottom - top}`}
       role="img"
-      aria-label="A worker carries boxes from the databases to a stash. A truck takes the stash to a bucket."
+      aria-label="A worker carries boxes from the databases to a stash. A truck takes the stash to object storage."
       className="flush mx-auto block h-full max-w-full overflow-visible"
     >
-      <defs>
-        <pattern id="iso-grid" width="48" height="24" patternUnits="userSpaceOnUse">
-          <path className="grid-line" d="M0 0l48 24M0 24L48 0" />
-        </pattern>
-      </defs>
-      <rect x="-3000" y="-1000" width="6000" height="2000" fill="url(#iso-grid)" stroke="none" />
+      <path className="grid-line" d={gridLines} />
 
-      <g transform={at(-190, 0, 0)}>
-        <Database />
-        <text y="42">Databases</text>
-      </g>
-
-      <g transform={at(0, -276, 0)}>
+      <g transform={at(...bucketAt)}>
         <BucketBack />
-      </g>
-
-      <g className="worker">
-        <Worker />
       </g>
 
       <g className="truck">
@@ -182,9 +193,9 @@ function Scene() {
         </g>
       </g>
 
-      <g transform={at(0, -276, 0)}>
+      <g transform={at(...bucketAt)}>
         <BucketFront />
-        <text y="42">Bucket</text>
+        <text y={labelY(22)}>Object Storage</text>
       </g>
 
       <Block from={[-25, -25, 0]} to={[25, 25, 4]} />
@@ -195,12 +206,23 @@ function Scene() {
           </g>
         </g>
       ))}
-      <text y="46">Stash</text>
-      {sizes.map((size, i) => (
-        <text key={size} y="65" className="size" style={{ animationName: `flush-size-${i}` }}>
-          {size}
-        </text>
-      ))}
+      <text y={labelY(25)}>Stash</text>
+      <g>
+        {sizes.map((size, i) => (
+          <text key={size} y={labelY(25) + 20} className="size" style={{ animationName: `flush-size-${i}` }}>
+            {size}
+          </text>
+        ))}
+      </g>
+
+      <g className="worker">
+        <Worker />
+      </g>
+
+      <g transform={at(...databaseAt)}>
+        <Database />
+        <text y={labelY(22)}>Databases</text>
+      </g>
     </svg>
   );
 }

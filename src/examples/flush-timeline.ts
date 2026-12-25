@@ -5,7 +5,30 @@
  */
 export type Point = [x: number, y: number, z: number];
 
-export const project = ([x, y, z]: Point) => [x - y, (x + y) / 2 - z] as const;
+/*
+ * The camera, in degrees. Turn spins the scene, and 45 is symmetrical. Tilt is
+ * how far above the ground it looks from.
+ */
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+const turn = radians(66);
+const tilt = radians(30);
+
+const round = (value: number) => Math.round(value * 100) / 100;
+export const project = ([x, y, z]: Point) =>
+  [
+    round(Math.SQRT2 * (x * Math.cos(turn) - y * Math.sin(turn))),
+    round(
+      Math.SQRT2 * (x * Math.sin(turn) + y * Math.cos(turn)) * Math.sin(tilt) -
+        (z * Math.cos(tilt)) / Math.cos(Math.PI / 6),
+    ),
+  ] as const;
+
+/*
+ * All on one line, with the stash at the origin. It is close to the databases,
+ * like a cache, and a long drive from the object storage.
+ */
+export const databaseAt: Point = [0, 130, 0];
+export const bucketAt: Point = [0, -420, 0];
 
 /** Both in paint order, back to front. Box n of the stash becomes box n of the cargo. */
 export const stash: Point[] = [-15, 0, 15]
@@ -23,20 +46,22 @@ export const sizes = Array.from(
 );
 
 // In seconds.
-const trip = 3;
+const trip = 2.4;
 const loop = trip * stash.length;
-const putDown = (nth: number) => nth * trip + 1.2;
-const hop = loop - 1.4;
+const putDown = (nth: number) => (nth + 0.4) * trip;
+const hop = loop - 1.2;
 const loaded = loop - 0.2;
-const arrive = 3.2;
-const unload = 3.5;
-const leaveBucket = 15;
-const back = 19.5;
+const arrive = 5;
+const unload = 5.3;
+const leaveBucket = 10;
+const back = 16;
 
-const parked = [62, -31] as const;
-const atBucket = [180, -90] as const;
-const bucket = [276, -132] as const;
-const hands = [-25, -31] as const;
+const parked = project([0, -62, 0]);
+const atBucket = project([0, bucketAt[1] + 96, 0]);
+const bucket = project([0, bucketAt[1], -6]);
+const pickUp = project([0, databaseAt[1] - 38, 0]);
+const handOver = project([0, 38, 0]);
+const hands = [handOver[0] + 13, handOver[1] - 12] as const;
 
 type Frame = [seconds: number, css: string];
 const keyframes = (name: string, frames: Frame[]) =>
@@ -48,7 +73,7 @@ const show = "opacity:1;";
 const hide = "opacity:0;";
 
 // The far side fills first, so the worker never reaches over a box.
-const fillOrder = [...stash].sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+const fillOrder = [...stash].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
 
 const stashFrames = stash.map((slot, i) => {
   const [x, y] = project(slot);
@@ -57,7 +82,7 @@ const stashFrames = stash.map((slot, i) => {
   const toX = parked[0] + cargoX - x;
   const toY = parked[1] + cargoY - y;
   const land = putDown(fillOrder.indexOf(slot));
-  const start = hop + i * 0.08;
+  const start = hop + i * 0.05;
   return keyframes(`flush-stash-${i}`, [
     [0, hide + from],
     [land - 0.01, hide + from],
@@ -104,6 +129,10 @@ const sizeFrames = sizes.map((_, count) => {
 
 export const timeline = [
   `.flush{--trip:${trip}s;--loop:${loop}s}`,
+  // Where they rest without motion.
+  `.flush .worker{${move(...project([0, 65, 0]))}}`,
+  `.flush .truck{${move(...parked)}}`,
+  `@keyframes flush-walk{0%,90%,100%{${move(...pickUp)}}40%,48%{${move(...handOver)}}}`,
   ...stashFrames,
   ...unloadFrames,
   ...sizeFrames,
