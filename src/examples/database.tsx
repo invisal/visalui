@@ -1,16 +1,23 @@
 import {
   Add16Regular,
+  Database20Filled,
+  Database20Regular,
+  DataUsage20Regular,
   Delete16Regular,
   DocumentText16Regular,
   DocumentText20Filled,
   DocumentText20Regular,
   Filter16Regular,
+  History20Regular,
+  People20Regular,
   Play16Filled,
+  Settings20Regular,
   Table16Regular,
   Table20Filled,
   Table20Regular,
 } from "@fluentui/react-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Breadcrumb, BreadcrumbItem } from "../components/breadcrumb";
 import { Button } from "../components/button";
 import {
   Layout,
@@ -23,7 +30,9 @@ import {
   Sidebar,
   SidebarItem,
   SidebarScroll,
+  SidebarSearch,
   SidebarSeparator,
+  SidebarSkeleton,
   SidebarTrigger,
 } from "../components/sidebar";
 import {
@@ -35,23 +44,8 @@ import {
   TableRowNumber,
 } from "../components/table";
 import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
-import { queries, tables } from "./database-data";
-
-function Breadcrumb({ page }: { page: string }) {
-  return (
-    <nav aria-label="Breadcrumb">
-      <ol className="flex items-center gap-2">
-        <li className="text-text-muted">shop_production</li>
-        <li aria-hidden="true" className="text-text-muted">
-          /
-        </li>
-        <li aria-current="page" className="font-medium">
-          {page}
-        </li>
-      </ol>
-    </nav>
-  );
-}
+import { databases, queries, tables } from "./database-data";
+import { linkTo, usePath } from "./navigation";
 
 function TableView({ name }: { name: string }) {
   const { columns, rows, count } = tables[name];
@@ -65,23 +59,20 @@ function TableView({ name }: { name: string }) {
   return (
     <>
       <LayoutHeader>
-        <Breadcrumb page={name} />
-        <div className="ml-auto flex items-center gap-2">
-          {selected.length > 0 && (
-            <Button variant="ghost">
-              <Delete16Regular />
-              Delete {selected.length}
-            </Button>
-          )}
-          <Button>
-            <Filter16Regular />
-            Filter
+        <Button>
+          <Filter16Regular />
+          Filter
+        </Button>
+        {selected.length > 0 && (
+          <Button variant="ghost">
+            <Delete16Regular />
+            Delete {selected.length}
           </Button>
-          <Button variant="primary">
-            <Add16Regular />
-            Add row
-          </Button>
-        </div>
+        )}
+        <Button variant="primary" className="ml-auto">
+          <Add16Regular />
+          Add row
+        </Button>
       </LayoutHeader>
       <LayoutBody>
         <Table variant="grid">
@@ -137,8 +128,7 @@ function QueryView({ name }: { name: string }) {
   return (
     <>
       <LayoutHeader>
-        <Breadcrumb page={name} />
-        <Button variant="primary" className="ml-auto">
+        <Button variant="primary">
           <Play16Filled />
           Run
         </Button>
@@ -150,9 +140,102 @@ function QueryView({ name }: { name: string }) {
   );
 }
 
-export function DatabaseExample() {
+/** The front page: its own menu, and the databases to choose from. */
+function Home() {
+  return (
+    <>
+      <Sidebar collapse="hidden">
+        <nav aria-label="Main" className="flex flex-col gap-0.5">
+          <SidebarItem
+            {...linkTo("/database")}
+            icon={<Database20Regular />}
+            activeIcon={<Database20Filled />}
+            label="Databases"
+            trailing={databases.length}
+            active
+          />
+          <SidebarItem href="#" icon={<History20Regular />} label="Backups" />
+          <SidebarItem href="#" icon={<DataUsage20Regular />} label="Usage" />
+        </nav>
+        <SidebarSeparator />
+        <nav aria-label="Account" className="flex flex-col gap-0.5">
+          <SidebarItem href="#" icon={<People20Regular />} label="Team" />
+          <SidebarItem href="#" icon={<Settings20Regular />} label="Settings" />
+        </nav>
+      </Sidebar>
+      <LayoutContent>
+        <LayoutHeader>
+          <SidebarTrigger />
+          <h1 className="font-medium">Databases</h1>
+          <Button variant="primary" className="ml-auto">
+            <Add16Regular />
+            New database
+          </Button>
+        </LayoutHeader>
+        <LayoutBody>
+          <Table>
+            <thead>
+              <tr>
+                <TableHead>Name</TableHead>
+                <TableHead>Engine</TableHead>
+                <TableHead numeric>Size</TableHead>
+                <TableHead>Region</TableHead>
+                <TableHead>Last backup</TableHead>
+              </tr>
+            </thead>
+            <tbody>
+              {databases.map((database) => (
+                <TableRow key={database.name}>
+                  <TableCell>
+                    <a
+                      {...linkTo(`/database/${database.name}`)}
+                      className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      {database.name}
+                    </a>
+                  </TableCell>
+                  <TableCell>{database.engine}</TableCell>
+                  <TableCell numeric>{database.size}</TableCell>
+                  <TableCell>{database.region}</TableCell>
+                  <TableCell className={database.backup ? "" : "text-text-muted"}>
+                    {database.backup ?? "Never"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </Table>
+        </LayoutBody>
+      </LayoutContent>
+    </>
+  );
+}
+
+const loaded = new Set<string>();
+
+/** Pretends the table list takes 0.8 seconds the first time a database opens. */
+function useFakeLoad(database: string) {
+  const [ready, setReady] = useState(loaded.has(database));
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => {
+      loaded.add(database);
+      setReady(true);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [database, ready]);
+  return ready;
+}
+
+/** One open database: its tables and queries, with a way back to the front page. */
+function Explorer({ database }: { database: string }) {
+  const ready = useFakeLoad(database);
   const [open, setOpen] = useState(["orders", "customers", "Failed payments"]);
   const [active, setActive] = useState<string | null>("orders");
+  const [search, setSearch] = useState("");
+  const matches = (name: string) =>
+    name.toLowerCase().includes(search.trim().toLowerCase());
+  const foundTables = Object.keys(tables).filter(matches);
+  const foundQueries = Object.keys(queries).filter(matches);
 
   function show(name: string) {
     if (!open.includes(name)) setOpen([...open, name]);
@@ -167,18 +250,53 @@ export function DatabaseExample() {
   }
 
   return (
-    <Layout>
-      <Sidebar collapse="hidden">
-        <SidebarScroll>
-          <nav aria-label="Tables" className="flex flex-col gap-0.5">
-            {Object.entries(tables).map(([name, { count }]) => (
+    <>
+      <Sidebar collapse="hidden" level={1}>
+        <SidebarSearch
+          aria-label="Search tables and queries"
+          placeholder="Search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={(event) => {
+            const first = foundTables[0] ?? foundQueries[0];
+            if (event.key === "Enter" && ready && first) show(first);
+            if (event.key === "Escape") setSearch("");
+          }}
+        />
+        {!ready && <SidebarSkeleton />}
+        {ready && foundTables.length > 0 && (
+          <SidebarScroll>
+            <nav aria-label="Tables" className="flex flex-col gap-0.5">
+              {foundTables.map((name) => (
+                <SidebarItem
+                  key={name}
+                  href="#"
+                  icon={<Table20Regular />}
+                  activeIcon={<Table20Filled />}
+                  label={name}
+                  trailing={tables[name].count}
+                  active={name === active}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    show(name);
+                  }}
+                />
+              ))}
+            </nav>
+          </SidebarScroll>
+        )}
+        {ready && foundTables.length > 0 && foundQueries.length > 0 && (
+          <SidebarSeparator />
+        )}
+        {ready && foundQueries.length > 0 && (
+          <nav aria-label="Saved queries" className="flex flex-col gap-0.5">
+            {foundQueries.map((name) => (
               <SidebarItem
                 key={name}
                 href="#"
-                icon={<Table20Regular />}
-                activeIcon={<Table20Filled />}
+                icon={<DocumentText20Regular />}
+                activeIcon={<DocumentText20Filled />}
                 label={name}
-                trailing={count}
                 active={name === active}
                 onClick={(event) => {
                   event.preventDefault();
@@ -187,28 +305,21 @@ export function DatabaseExample() {
               />
             ))}
           </nav>
-        </SidebarScroll>
-        <SidebarSeparator />
-        <nav aria-label="Saved queries" className="flex flex-col gap-0.5">
-          {Object.keys(queries).map((name) => (
-            <SidebarItem
-              key={name}
-              href="#"
-              icon={<DocumentText20Regular />}
-              activeIcon={<DocumentText20Filled />}
-              label={name}
-              active={name === active}
-              onClick={(event) => {
-                event.preventDefault();
-                show(name);
-              }}
-            />
-          ))}
-        </nav>
+        )}
+        {ready && foundTables.length + foundQueries.length === 0 && (
+          <p className="px-2 text-text-muted">Nothing matches “{search}”.</p>
+        )}
       </Sidebar>
       <LayoutContent>
+        <LayoutHeader>
+          <SidebarTrigger />
+          <Breadcrumb>
+            <BreadcrumbItem {...linkTo("/database")}>Databases</BreadcrumbItem>
+            <BreadcrumbItem>{database}</BreadcrumbItem>
+          </Breadcrumb>
+        </LayoutHeader>
         <Tabs value={active} onValueChange={setActive}>
-          <TabList aria-label="Open tabs" leading={<SidebarTrigger />}>
+          <TabList aria-label="Open tabs">
             {open.map((name) => (
               <Tab
                 key={name}
@@ -222,7 +333,11 @@ export function DatabaseExample() {
           {open.map((name) => (
             // Kept mounted so each tab remembers its selected rows.
             <TabPanel key={name} value={name} keepMounted>
-              {name in tables ? <TableView name={name} /> : <QueryView name={name} />}
+              {name in tables ? (
+                <TableView name={name} />
+              ) : (
+                <QueryView name={name} />
+              )}
             </TabPanel>
           ))}
           {open.length === 0 && (
@@ -230,6 +345,20 @@ export function DatabaseExample() {
           )}
         </Tabs>
       </LayoutContent>
+    </>
+  );
+}
+
+export function DatabaseExample() {
+  const path = usePath();
+  const database = databases.find(({ name }) => path === `/database/${name}`);
+  return (
+    <Layout>
+      {database ? (
+        <Explorer key={database.name} database={database.name} />
+      ) : (
+        <Home />
+      )}
     </Layout>
   );
 }

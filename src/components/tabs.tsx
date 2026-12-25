@@ -5,7 +5,7 @@ import { twMerge } from "tailwind-merge";
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string };
 
-/** Open documents, one tab each. Fills LayoutContent. */
+/** Open documents, one tab each. Fills LayoutContent, under its header. */
 export function Tabs({
   className,
   ...props
@@ -19,30 +19,17 @@ export function Tabs({
 }
 
 type TabListProps = WithClassName<ComponentProps<typeof BaseTabs.List>> & {
-  /** Before the tabs, such as SidebarTrigger. */
-  leading?: ReactNode;
   /** After the tabs, such as a button that opens a new one. */
   trailing?: ReactNode;
 };
 
 // Each piece draws its own part of the bottom line, so the active tab can leave a gap.
-export function TabList({
-  leading,
-  trailing,
-  className,
-  ...props
-}: TabListProps) {
+export function TabList({ trailing, className, ...props }: TabListProps) {
   return (
-    <div className="flex h-10 shrink-0 bg-sidebar">
-      {leading && (
-        <div className="flex items-center border-b border-line px-4">
-          {leading}
-        </div>
-      )}
+    <div className="flex h-9 shrink-0 bg-sidebar">
       <BaseTabs.List
         className={twMerge(
           "flex min-w-0 overflow-x-auto [scrollbar-width:none]",
-          leading ? "border-l border-line" : "",
           className,
         )}
         {...props}

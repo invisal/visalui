@@ -131,3 +131,10 @@ where status = 'paid'
 group by month
 order by month;`,
 };
+
+export const databases = [
+  { name: "shop_production", engine: "PostgreSQL 17", size: "122 GB", region: "Frankfurt", backup: "Today, 03:00" },
+  { name: "shop_staging", engine: "PostgreSQL 17", size: "8.4 GB", region: "Frankfurt", backup: "Today, 03:10" },
+  { name: "analytics", engine: "PostgreSQL 16", size: "310 GB", region: "Dublin", backup: "Yesterday, 23:00" },
+  { name: "blog", engine: "MySQL 8.4", size: "640 MB", region: "Singapore", backup: null },
+];

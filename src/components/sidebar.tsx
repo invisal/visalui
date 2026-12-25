@@ -1,4 +1,5 @@
 import { ScrollArea } from "@base-ui/react/scroll-area";
+import { Search20Regular } from "@fluentui/react-icons";
 import {
   createContext,
   useContext,
@@ -8,15 +9,20 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "./button";
+import { Input } from "./input";
 
 type SidebarState = {
   id: string;
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
+  /** The menu level shown last, to know which way the next one slides. */
+  lastLevel: RefObject<number | null>;
 };
 
 const SidebarContext = createContext<SidebarState | null>(null);
@@ -36,7 +42,11 @@ export function SidebarProvider({
 }) {
   const id = useId();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
-  const state = useMemo(() => ({ id, collapsed, setCollapsed }), [id, collapsed]);
+  const lastLevel = useRef<number | null>(null);
+  const state = useMemo(
+    () => ({ id, collapsed, setCollapsed, lastLevel }),
+    [id, collapsed],
+  );
   return <SidebarContext value={state}>{children}</SidebarContext>;
 }
 
@@ -46,11 +56,17 @@ type SidebarProps = ComponentProps<"aside"> & {
    * the icons are all alike, such as a list of tables.
    */
   collapse?: "icons" | "hidden";
+  /**
+   * How deep this menu is: 0 for the front page, 1 for a menu opened from it.
+   * Deeper menus slide in from the right, and going back slides from the left.
+   */
+  level?: number;
 };
 
 /** 240px wide when open. Icons do not move while it collapses. */
 export function Sidebar({
   collapse = "icons",
+  level = 0,
   className,
   children,
   ...props
@@ -65,24 +81,52 @@ export function Sidebar({
       // Keeps hidden items out of reach of the keyboard and screen readers.
       inert={hidden && collapsed}
       className={twMerge(
-        "group/sidebar flex w-60 shrink-0 justify-end overflow-hidden",
+        "group/sidebar flex w-60 shrink-0 justify-end overflow-clip",
         "transition-[width] duration-200 ease-out motion-reduce:transition-none",
         // Hidden leaves 8px, the same gap the content has on its other sides.
         hidden ? "data-collapsed:w-2" : "data-collapsed:w-15",
         className,
       )}
     >
-      <div
-        className={twMerge(
-          "flex shrink-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-3 py-4",
-          hidden
-            ? "w-60 transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0 motion-reduce:transition-none"
-            : "w-full",
-        )}
-      >
+      <SidebarMenu key={level} level={level} hidden={hidden}>
         {children}
-      </div>
+      </SidebarMenu>
     </aside>
+  );
+}
+
+function SidebarMenu({
+  level,
+  hidden,
+  children,
+}: {
+  level: number;
+  hidden: boolean;
+  children: ReactNode;
+}) {
+  const { lastLevel } = useSidebar();
+  // Decided once, when this menu appears. The very first menu does not slide.
+  const [from] = useState(() => {
+    const last = lastLevel.current;
+    if (last === null || last === level) return null;
+    return level > last ? "24px" : "-24px";
+  });
+  useEffect(() => {
+    lastLevel.current = level;
+  }, [lastLevel, level]);
+  return (
+    <div
+      style={from ? ({ "--sidebar-enter-from": from } as CSSProperties) : undefined}
+      className={twMerge(
+        "flex shrink-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-3 py-4",
+        from && "animate-sidebar-enter motion-reduce:animate-none",
+        hidden
+          ? "w-60 transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0 motion-reduce:transition-none"
+          : "w-full",
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -93,7 +137,7 @@ export function Sidebar({
  */
 export function SidebarScroll({ children }: { children: ReactNode }) {
   return (
-    <ScrollArea.Root className="relative -mx-3 flex min-h-24 shrink flex-col">
+    <ScrollArea.Root className="relative -mx-3 flex min-h-8 shrink flex-col">
       <ScrollArea.Viewport
         className="min-h-0 overscroll-contain px-3 outline-none"
         style={{
@@ -161,6 +205,53 @@ export function SidebarItem({
         <span className={twMerge("text-xs font-normal text-text-muted tabular-nums", fade)}>{trailing}</span>
       )}
     </a>
+  );
+}
+
+/** Filters the items below it. Its icon and text line up with theirs. */
+export function SidebarSearch({ className, ...props }: ComponentProps<"input">) {
+  return (
+    <div className="relative shrink-0">
+      <Search20Regular
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1.5 left-2 text-text-muted"
+      />
+      <Input
+        type="search"
+        className={twMerge(
+          "pl-9.5 [&::-webkit-search-cancel-button]:hidden",
+          className,
+        )}
+        {...props}
+      />
+    </div>
+  );
+}
+
+const skeletonWidths = ["w-20", "w-28", "w-16", "w-24"];
+
+/**
+ * Stands in for items that are still loading, at the same size, so nothing
+ * moves when they arrive. Only shows if loading takes longer than 0.2 seconds.
+ */
+export function SidebarSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div role="status" className="animate-late-fade-in">
+      <span className="sr-only">Loading</span>
+      <div aria-hidden="true" className="flex flex-col gap-0.5">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="flex h-8 items-center gap-2.5 px-2">
+            <div className="size-5 shrink-0 rounded-sm bg-text/8" />
+            <div
+              className={twMerge(
+                "h-3 rounded-sm bg-text/8 group-data-collapsed/sidebar:hidden",
+                skeletonWidths[i % skeletonWidths.length],
+              )}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
