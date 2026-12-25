@@ -154,7 +154,7 @@ export function DotChart({
 
   return (
     <div className={twMerge("relative flex", className)}>
-      <div aria-hidden className="relative w-12 shrink-0 text-text-muted tabular-nums">
+      <div aria-hidden className="relative w-14 shrink-0 text-text-muted tabular-nums">
         {rows > 0 &&
           valueTicks.map((value) => (
             <span
