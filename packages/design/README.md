@@ -110,6 +110,28 @@ toast("Moved to Archive", { action: "Undo", onAction: () => moveBack() });
 save().catch((error) => toast.error(error.message)); // stays until closed
 ```
 
+## Charts
+
+`DotChart` shows one measure over time. To split it into two parts, give each point
+`values` and name them with `series`, from the bottom:
+
+```tsx
+const series = ["This server", "Other programs"] as const;
+
+<DotChartKey series={series} />
+<DotChart
+  label="CPU"
+  series={series}
+  points={samples.map(({ time, own, other }) => ({ time, values: [own, other] }))}
+  max={100}
+  formatValue={(value) => `${Math.round(value)}%`}
+  formatTime={(time) => clock.format(time)}
+  className="h-48"
+/>
+```
+
+Only the first part has a color, so put what the chart is about there.
+
 ## Dark mode
 
 The theme is dark when `<html>` has the `dark` class. `ThemeSwitcher` changes and

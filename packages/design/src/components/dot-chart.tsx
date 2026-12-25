@@ -6,13 +6,22 @@ const pitch = 8;
 const dot = 4;
 
 export type DotPoint = { time: number; value: number };
+/** Two parts of one total, such as our CPU and that of the rest. In the order of `series`. */
+export type StackedDotPoint = { time: number; values: readonly [number, number] };
+
+/**
+ * From the bottom. The first is what the chart is about, so only that one has a color.
+ * There are two, as more grays look the same in dots this small.
+ */
+const colors = [
+  { body: "stroke-accent/45", top: "stroke-accent", key: "bg-accent" },
+  { body: "stroke-text/40", top: "stroke-text/75", key: "bg-text/75" },
+];
 
 type DotChartProps = {
   /** Says what the chart shows, for screen readers. */
   label: string;
-  /** Oldest first. */
-  points: DotPoint[];
-  /** The value of a full column. */
+  /** The value of a full column. When stacked, of all parts together. */
   max: number;
   /** Values to name on the left side. */
   valueTicks?: number[];
@@ -20,7 +29,35 @@ type DotChartProps = {
   formatTime: (time: number) => string;
   /** Sets the height, which decides how many dots fit. */
   className?: string;
-};
+} & (
+  | {
+      /** Oldest first. */
+      points: DotPoint[];
+      series?: undefined;
+    }
+  | {
+      points: StackedDotPoint[];
+      /** Stacks the values: their names, from the bottom. */
+      series: readonly [string, string];
+    }
+);
+
+const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+
+/** How many dots each part gets. The column is as tall as its total, whatever the rounding. */
+function partHeights(values: readonly number[], max: number, rows: number) {
+  const total = sum(values);
+  // Anything above zero gets at least one dot.
+  const least = values.filter((value) => value > 0).length;
+  const height = Math.min(rows, Math.max(least, Math.round((total / max) * rows)));
+  const heights = values.map((value) =>
+    value > 0 ? Math.max(1, Math.round((value / total) * height)) : 0,
+  );
+  // The largest makes up for the rounding, as there it shows the least.
+  const largest = values.indexOf(Math.max(...values));
+  heights[largest] = Math.max(0, heights[largest] + height - sum(heights));
+  return heights;
+}
 
 /** Every dot is a round line end, so thousands of them are one element. */
 const dots = (at: [column: number, row: number][], rows: number) =>
@@ -43,10 +80,14 @@ function timeTicks(start: number, end: number, width: number) {
   return ticks;
 }
 
-/** One measure over time, as columns of dots that light up from the bottom. */
+/**
+ * One measure over time, as columns of dots that light up from the bottom. With
+ * series, each column is stacked from its parts. Name them with a DotChartKey.
+ */
 export function DotChart({
   label,
-  points,
+  points: given,
+  series,
   max,
   valueTicks = [0, max / 2, max],
   formatValue,
@@ -69,30 +110,35 @@ export function DotChart({
     return () => observer.disconnect();
   }, []);
 
+  const points = given.map((point) => {
+    const values = "values" in point ? point.values : [point.value];
+    return { time: point.time, values, total: sum(values) };
+  });
   const { rows } = size;
   const columns = points.length ? size.columns : 0;
-  // The highest value in each column's stretch of time, so no peak is lost.
+  // The highest total in each column's stretch of time, so no peak is lost. Its parts
+  // are from that same moment, or they would add up to more than there ever was.
   const peaks = Array.from({ length: columns }, (_, column) => {
     const start = Math.floor((column * points.length) / columns);
     const end = Math.floor(((column + 1) * points.length) / columns);
     return points
       .slice(start, Math.max(start + 1, end))
-      .reduce((peak, point) => (point.value >= peak.value ? point : peak));
+      .reduce((peak, point) => (point.total >= peak.total ? point : peak));
   });
-  // Anything above zero gets at least one dot.
-  const heights = peaks.map(({ value }) =>
-    Math.min(rows, value > 0 ? Math.max(1, Math.round((value / max) * rows)) : 0),
-  );
-
   const off: [number, number][] = [];
-  const body: [number, number][] = [];
-  const top: [number, number][] = [];
-  heights.forEach((height, column) => {
-    for (let row = 0; row < rows; row++) {
-      if (row >= height) off.push([column, row]);
-      else if (row === height - 1 || column === active) top.push([column, row]);
-      else body.push([column, row]);
-    }
+  const parts = colors.map((color) => ({
+    color,
+    body: [] as [number, number][],
+    top: [] as [number, number][],
+  }));
+  peaks.forEach(({ values }, column) => {
+    let row = 0;
+    partHeights(values, max, rows).forEach((height, part) => {
+      const { body, top } = parts[part];
+      for (const end = Math.min(rows, row + height); row < end; row++)
+        (row === end - 1 || column === active ? top : body).push([column, row]);
+    });
+    for (; row < rows; row++) off.push([column, row]);
   });
 
   const width = columns * pitch;
@@ -154,8 +200,12 @@ export function DotChart({
             className="absolute top-0 left-0 overflow-visible"
           >
             <path className="stroke-line" d={dots(off, rows)} />
-            <path className="stroke-accent/45" d={dots(body, rows)} />
-            <path className="stroke-accent" d={dots(top, rows)} />
+            {parts.map(({ color, body, top }) => (
+              <g key={color.key}>
+                <path className={color.body} d={dots(body, rows)} />
+                <path className={color.top} d={dots(top, rows)} />
+              </g>
+            ))}
           </svg>
           <div aria-hidden className="text-text-muted tabular-nums">
             {ticks.map(({ time, x }) => (
@@ -171,12 +221,30 @@ export function DotChart({
           <div aria-live="polite">
             {shown !== null && (
               <div
-                className="pointer-events-none absolute top-0 z-1 flex gap-2 rounded-md border border-line bg-content px-2.5 py-1 whitespace-nowrap shadow-raised-soft"
+                className="pointer-events-none absolute top-0 z-1 rounded-md border border-line bg-content px-2.5 py-1 whitespace-nowrap shadow-raised-soft"
                 // Beside the column, on the side with more room.
                 style={x < width / 2 ? { left: x + 10 } : { right: `calc(100% - ${x - 10}px)` }}
               >
-                <span className="font-medium tabular-nums">{formatValue(peaks[shown].value)}</span>
-                <span className="text-text-muted tabular-nums">{formatTime(peaks[shown].time)}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium tabular-nums">
+                    {formatValue(peaks[shown].total)}
+                  </span>
+                  <span className="text-text-muted tabular-nums">
+                    {formatTime(peaks[shown].time)}
+                  </span>
+                </div>
+                {/* From the top, like the dots. */}
+                {series
+                  ?.map((name, part) => (
+                    <div key={name} className="flex items-center gap-2">
+                      <Swatch part={part} />
+                      <span className="mr-auto pr-2 text-text-muted">{name}</span>
+                      <span className="tabular-nums">
+                        {formatValue(peaks[shown].values[part])}
+                      </span>
+                    </div>
+                  ))
+                  .reverse()}
               </div>
             )}
           </div>
@@ -184,17 +252,56 @@ export function DotChart({
       </div>
       <table className="sr-only">
         <caption>{label}</caption>
+        {series && (
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              {series.map((name) => (
+                <th key={name} scope="col">
+                  {name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
         <tbody>
           {points
             .filter((_, i) => i % every === 0)
-            .map(({ time, value }) => (
+            .map(({ time, values }) => (
               <tr key={time}>
                 <th scope="row">{formatTime(time)}</th>
-                <td>{formatValue(value)}</td>
+                {values.map((value, part) => (
+                  <td key={part}>{formatValue(value)}</td>
+                ))}
               </tr>
             ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function Swatch({ part }: { part: number }) {
+  const { key } = colors[part];
+  return <span aria-hidden className={twMerge("size-2 shrink-0 rounded-full", key)} />;
+}
+
+/** Says which color is which in a stacked DotChart. Give it the same series. */
+export function DotChartKey({
+  series,
+  className,
+}: {
+  series: readonly [string, string];
+  className?: string;
+}) {
+  return (
+    <ul className={twMerge("flex flex-wrap items-center gap-x-4 gap-y-1", className)}>
+      {series.map((name, part) => (
+        <li key={name} className="flex items-center gap-2 text-text-muted">
+          <Swatch part={part} />
+          {name}
+        </li>
+      ))}
+    </ul>
   );
 }

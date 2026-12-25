@@ -16,6 +16,7 @@ import {
   confirm,
   Dialog,
   DotChart,
+  DotChartKey,
   Field,
   Form,
   Input,
@@ -52,6 +53,7 @@ import {
   Textarea,
   ThemeSwitcher,
   toast,
+  type StackedDotPoint,
 } from "@visaldb/design";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
@@ -582,6 +584,17 @@ function Tables() {
   );
 }
 
+const cpuSeries = ["This server", "Other programs"] as const;
+const cpu: StackedDotPoint[] = wave.map(({ time, value }, i) => ({
+  time,
+  values: [value * 0.6, 12 + 10 * Math.sin(i / 9) ** 2],
+}));
+/** Even the smallest part keeps a dot, unless it is zero. */
+const smallParts: StackedDotPoint[] = wave.map(({ time, value }, i) => ({
+  time,
+  values: [i % 40 < 20 ? 0 : 0.2, value * 0.8],
+}));
+
 function Charts() {
   const shared = {
     max: 100,
@@ -598,6 +611,27 @@ function Charts() {
       </Example>
       <Example name="Small">
         <DotChart label="Small" points={wave} className="h-28 w-72" {...shared} />
+      </Example>
+      <Example name="Stacked">
+        <div className="flex w-full flex-col gap-3">
+          <DotChartKey series={cpuSeries} />
+          <DotChart
+            label="CPU"
+            points={cpu}
+            series={cpuSeries}
+            className="h-48 w-full"
+            {...shared}
+          />
+        </div>
+      </Example>
+      <Example name="Stacked, one part very small">
+        <DotChart
+          label="Parts"
+          points={smallParts}
+          series={cpuSeries}
+          className="h-32 w-full"
+          {...shared}
+        />
       </Example>
     </>
   );
