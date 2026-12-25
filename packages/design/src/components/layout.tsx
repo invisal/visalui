@@ -38,12 +38,15 @@ export function LayoutContent({ className, ...props }: ComponentProps<"main">) {
   );
 }
 
-/** Stays in place while LayoutBody scrolls. */
+/**
+ * Stays in place while LayoutBody scrolls. It is sticky with a solid color only for
+ * iOS 26 and later, which blur the top of a home-screen app unless they find such a bar.
+ */
 export function LayoutHeader({ className, ...props }: ComponentProps<"header">) {
   return (
     <header
       className={twMerge(
-        "flex h-11 pointer-coarse:h-14 shrink-0 items-center gap-2 border-b border-line px-4",
+        "sticky top-0 flex h-11 pointer-coarse:h-14 shrink-0 items-center gap-2 border-b border-line bg-content px-4",
         className,
       )}
       {...props}
