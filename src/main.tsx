@@ -4,7 +4,7 @@ import { DatabaseExample } from "./examples/database";
 import { MailExample } from "./examples/mail";
 import "./theme.css";
 
-const Example = location.pathname === "/email" ? MailExample : DatabaseExample;
+const Example = location.pathname.startsWith("/email") ? MailExample : DatabaseExample;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -13,7 +13,6 @@ import {
   Receipt20Regular,
   Send20Regular,
 } from "@fluentui/react-icons";
-import { useState } from "react";
 import { Button } from "../components/button";
 import {
   Layout,
@@ -27,8 +26,9 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "../components/sidebar";
-import { SplitView, SplitViewPane } from "../components/split-view";
+import { SplitView, SplitViewBack, SplitViewPane } from "../components/split-view";
 import { ThemeSwitcher } from "../components/theme-switcher";
+import { goBack, linkTo, usePath } from "./navigation";
 
 const emails = [
   {
@@ -106,13 +106,16 @@ function MailSidebar() {
 }
 
 export function MailExample() {
-  const [selected, setSelected] = useState(0);
+  // "/email" is the list, and "/email/2" an open email. With room for both, the
+  // list opens the first email.
+  const [, , open] = usePath().split("/");
+  const selected = Number(open) in emails ? Number(open) : 0;
   const email = emails[selected];
   return (
     <Layout>
       <MailSidebar />
       <LayoutContent>
-        <SplitView>
+        <SplitView showing={open ? "detail" : "list"}>
           <SplitViewPane aria-label="Emails" className="w-80 flex-none">
             <LayoutHeader>
               <SidebarTrigger />
@@ -126,11 +129,10 @@ export function MailExample() {
               <ul>
                 {emails.map((item, index) => (
                   <li key={item.subject} className="border-b border-line">
-                    <button
-                      type="button"
+                    <a
+                      {...linkTo(`/email/${index}`)}
                       aria-current={index === selected || undefined}
-                      onClick={() => setSelected(index)}
-                      className="block w-full px-4 py-2.5 text-left hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-[current=true]:bg-selected"
+                      className="block w-full px-4 py-2.5 text-left hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:aria-[current=true]:bg-selected"
                     >
                       <span className="flex items-center gap-2">
                         <span
@@ -153,7 +155,7 @@ export function MailExample() {
                       <span className="block truncate text-text-muted">
                         {item.body[0]}
                       </span>
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -161,6 +163,7 @@ export function MailExample() {
           </SplitViewPane>
           <SplitViewPane aria-label="Open email">
             <LayoutHeader>
+              <SplitViewBack onClick={() => goBack("/email")} />
               <Button>
                 <ArrowReply16Regular />
                 Reply

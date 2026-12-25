@@ -17,8 +17,15 @@ export function linkTo(href: string) {
     onClick(event: MouseEvent) {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      history.pushState(null, "", href);
+      history.pushState({ inApp: true }, "", href);
       dispatchEvent(new PopStateEvent("popstate"));
     },
   };
+}
+
+/** Like the browser's Back, but goes to parent if this page was opened directly. */
+export function goBack(parent: string) {
+  if (history.state?.inApp) return history.back();
+  history.replaceState(null, "", parent);
+  dispatchEvent(new PopStateEvent("popstate"));
 }
