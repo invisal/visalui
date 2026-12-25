@@ -1,6 +1,7 @@
 import {
   Add16Regular,
   Airplane20Regular,
+  Apps20Regular,
   Archive16Regular,
   Archive20Regular,
   ArrowForward16Regular,
@@ -107,6 +108,10 @@ function MailSidebar() {
         <SidebarItem href="#" icon={<People20Regular />} label="Clients" trailing="18" />
         <SidebarItem href="#" icon={<Receipt20Regular />} label="Invoices" trailing="7" />
         <SidebarItem href="#" icon={<Airplane20Regular />} label="Travel" />
+      </nav>
+      <SidebarSeparator />
+      <nav aria-label="Design system" className="flex flex-col gap-0.5">
+        <SidebarItem href="/components" icon={<Apps20Regular />} label="Components" />
       </nav>
     </Sidebar>
   );

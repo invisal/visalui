@@ -1,5 +1,6 @@
 import {
   Add16Regular,
+  Apps20Regular,
   ArrowDownload16Regular,
   Copy16Regular,
   Database20Filled,
@@ -353,6 +354,10 @@ function Home({
         <nav aria-label="Account" className="flex flex-col gap-0.5">
           <SidebarItem href="#" icon={<People20Regular />} label="Team" />
           <SidebarItem href="#" icon={<Settings20Regular />} label="Settings" />
+        </nav>
+        <SidebarSeparator />
+        <nav aria-label="Design system" className="flex flex-col gap-0.5">
+          <SidebarItem href="/components" icon={<Apps20Regular />} label="Components" />
         </nav>
       </Sidebar>
       <LayoutContent>

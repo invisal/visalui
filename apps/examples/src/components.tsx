@@ -1,5 +1,7 @@
 import {
   Add16Regular,
+  Apps20Filled,
+  Apps20Regular,
   Archive16Regular,
   Copy16Regular,
   Delete16Regular,
@@ -33,9 +35,11 @@ import {
   Select,
   Sidebar,
   SidebarItem,
+  SidebarScroll,
   SidebarSeparator,
   SidebarSkeleton,
   SidebarTrigger,
+  Slider,
   SplitView,
   SplitViewPane,
   Switch,
@@ -55,9 +59,15 @@ import {
   toast,
   type StackedDotPoint,
 } from "@visaldb/design";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
+import { components } from "./component-list";
+import { ComponentPage } from "./component-page";
+import { linkTo, usePath } from "./navigation";
 
-/* Every component in each of its states, to check a change at a glance. */
+/*
+ * The overview has every component in each of its states, to check a change at a
+ * glance. How to use one is on its own page, in component-page.tsx.
+ */
 
 const variants = ["primary", "secondary", "ghost", "danger"] as const;
 const long = "A very long name that does not fit in the space it has been given";
@@ -223,13 +233,12 @@ function Fields() {
   );
 }
 
-function Choices() {
+function Checkboxes() {
   const [picked, setPicked] = useState(["orders"]);
   const tables = ["orders", "customers", "products"];
-  const [sent, setSent] = useState("");
   return (
     <>
-      <Example name="Checkbox: off, on, some, disabled">
+      <Example name="Off, on, some, disabled">
         <div className="flex flex-col gap-2 pointer-coarse:gap-0">
           <Checkbox
             checked={picked.length === tables.length}
@@ -256,7 +265,14 @@ function Choices() {
           </Checkbox>
         </div>
       </Example>
-      <Example name="Switch: takes effect at once">
+    </>
+  );
+}
+
+function Switches() {
+  return (
+    <>
+      <Example name="Off, on, disabled">
         <div className="w-full max-w-sm divide-y divide-line rounded-lg border border-line-strong">
           <Switch defaultChecked className="px-4 py-3" description="Every night at 03:00.">
             Back up automatically
@@ -267,6 +283,14 @@ function Choices() {
           </Switch>
         </div>
       </Example>
+    </>
+  );
+}
+
+function Radios() {
+  const [sent, setSent] = useState("");
+  return (
+    <>
       <Example name="In a form. Try sending it empty">
         <Form.Root
           className="w-full max-w-sm"
@@ -294,6 +318,45 @@ function Choices() {
             </span>
           </Form.Footer>
         </Form.Root>
+      </Example>
+    </>
+  );
+}
+
+function Sliders() {
+  const [size, setSize] = useState(1024);
+  return (
+    <>
+      <Example name="Start, middle, end, disabled">
+        <div className="flex w-full max-w-sm flex-col">
+          <Slider aria-label="Start" defaultValue={0} />
+          <Slider aria-label="Middle" defaultValue={50} />
+          <Slider aria-label="End" defaultValue={100} />
+          <Slider aria-label="Disabled" defaultValue={50} disabled />
+        </div>
+      </Example>
+      <Example name="Large steps, and small ones">
+        <div className="flex w-full max-w-sm flex-col">
+          <Slider
+            aria-label="Cache"
+            min={256}
+            max={4096}
+            step={256}
+            value={size}
+            onValueChange={setSize}
+            formatValue={(value) => `${value.toLocaleString()} MB`}
+          />
+          <Slider
+            aria-label="Sample"
+            max={1}
+            step={0.05}
+            defaultValue={0.25}
+            formatValue={(value) => `${Math.round(value * 100)}%`}
+          />
+        </div>
+      </Example>
+      <Example name="Narrow">
+        <Slider aria-label="Narrow" defaultValue={30} className="w-32" />
       </Example>
     </>
   );
@@ -372,7 +435,6 @@ function Forms() {
 }
 
 function Dialogs() {
-  const [answer, setAnswer] = useState("");
   return (
     <>
       <Example name="A form that takes a second, long content, and three buttons">
@@ -423,7 +485,15 @@ function Dialogs() {
           </Dialog.Content>
         </Dialog.Root>
       </Example>
-      <Example name="confirm()">
+    </>
+  );
+}
+
+function Confirms() {
+  const [answer, setAnswer] = useState("");
+  return (
+    <>
+      <Example name="Harmless, and one that deletes">
         <Button
           onClick={async () => {
             const sure = await confirm({ title: "Send the invoice now?", action: "Send" });
@@ -709,46 +779,77 @@ function Example({
   );
 }
 
-const sections = [
-  ["button", "Button", Buttons],
-  ["input", "Input", Inputs],
-  ["select", "Select", Selects],
-  ["field", "Field", Fields],
-  ["choices", "Checkbox, Switch, Radio", Choices],
-  ["form", "Form", Forms],
-  ["menu", "Menu", Menus],
-  ["popover", "Popover", Popovers],
-  ["dialog", "Dialog", Dialogs],
-  ["toast", "Toast", Toasts],
-  ["tabs", "Tabs", TabsExample],
-  ["breadcrumb", "Breadcrumb", Breadcrumbs],
-  ["table", "Table", Tables],
-  ["dot-chart", "DotChart", Charts],
-  ["sidebar", "Sidebar", SidebarItems],
-  ["split-view", "SplitView", Panes],
-] as const;
+/** By the id of their page. Layout has none here, as this page is one. */
+const states: Record<string, ComponentType> = {
+  button: Buttons,
+  input: Inputs,
+  select: Selects,
+  checkbox: Checkboxes,
+  radio: Radios,
+  switch: Switches,
+  slider: Sliders,
+  field: Fields,
+  form: Forms,
+  menu: Menus,
+  popover: Popovers,
+  dialog: Dialogs,
+  confirm: Confirms,
+  toast: Toasts,
+  tabs: TabsExample,
+  breadcrumb: Breadcrumbs,
+  table: Tables,
+  "dot-chart": Charts,
+  sidebar: SidebarItems,
+  "split-view": Panes,
+};
 
-function subscribe(onChange: () => void) {
-  addEventListener("hashchange", onChange);
-  return () => removeEventListener("hashchange", onChange);
+function Overview() {
+  return components.map(({ id, name }) => {
+    const States = states[id];
+    if (!States) return null;
+    return (
+      <section key={id} aria-label={name} className="flex flex-col gap-6">
+        <h2 className="border-b border-line pb-2 font-semibold">
+          <a
+            {...linkTo(`/components/${id}`)}
+            className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {name}
+          </a>
+        </h2>
+        <States />
+      </section>
+    );
+  });
 }
 
 export function ComponentsPage() {
-  const hash = useSyncExternalStore(subscribe, () => location.hash.slice(1));
+  const [, , id] = usePath().split("/");
+  const component = components.find((other) => other.id === id);
   return (
     <Layout>
       <Sidebar collapse="hidden">
-        <nav aria-label="Components" className="flex flex-col gap-0.5">
-          {sections.map(([id, name]) => (
-            <SidebarItem
-              key={id}
-              href={`#${id}`}
-              icon={<Document20Regular />}
-              label={name}
-              active={id === (hash || "button")}
-            />
-          ))}
-        </nav>
+        <SidebarItem
+          {...linkTo("/components")}
+          icon={<Apps20Regular />}
+          activeIcon={<Apps20Filled />}
+          label="Overview"
+          active={!component}
+        />
+        <SidebarSeparator />
+        <SidebarScroll>
+          <nav aria-label="Components" className="flex flex-col gap-0.5">
+            {components.map((other) => (
+              <SidebarItem
+                key={other.id}
+                {...linkTo(`/components/${other.id}`)}
+                icon={<Document20Regular />}
+                label={other.name}
+                active={other === component}
+              />
+            ))}
+          </nav>
+        </SidebarScroll>
         <SidebarSeparator />
         <nav aria-label="Examples" className="flex flex-col gap-0.5">
           <SidebarItem href="/database" icon={<Folder20Regular />} label="Database" />
@@ -758,17 +859,20 @@ export function ComponentsPage() {
       <LayoutContent>
         <LayoutHeader>
           <SidebarTrigger />
-          <h1 className="font-medium">Components</h1>
+          {component ? (
+            <Breadcrumb>
+              <BreadcrumbItem {...linkTo("/components")}>Components</BreadcrumbItem>
+              <BreadcrumbItem>{component.name}</BreadcrumbItem>
+            </Breadcrumb>
+          ) : (
+            <h1 className="font-medium">Components</h1>
+          )}
           <ThemeSwitcher className="ml-auto" />
         </LayoutHeader>
-        <LayoutBody>
+        {/* A new one for each page, so it starts at the top. */}
+        <LayoutBody key={component?.id}>
           <div className="mx-auto flex max-w-4xl flex-col gap-12 p-6">
-            {sections.map(([id, name, Section]) => (
-              <section key={id} id={id} aria-label={name} className="flex scroll-mt-6 flex-col gap-6">
-                <h2 className="border-b border-line pb-2 font-semibold">{name}</h2>
-                <Section />
-              </section>
-            ))}
+            {component ? <ComponentPage {...component} /> : <Overview />}
           </div>
         </LayoutBody>
       </LayoutContent>
