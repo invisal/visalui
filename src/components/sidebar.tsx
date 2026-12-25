@@ -38,12 +38,13 @@ export function useSidebar() {
   return state;
 }
 
-// The same width as Tailwind's max-md.
-const smallScreen = matchMedia("(width < 48rem)");
+// The same width as Tailwind's max-md. Made when first used, as servers have no screen.
+const smallScreen = () => matchMedia("(width < 48rem)");
 
 function subscribe(onChange: () => void) {
-  smallScreen.addEventListener("change", onChange);
-  return () => smallScreen.removeEventListener("change", onChange);
+  const query = smallScreen();
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
 
 export function SidebarProvider({
@@ -54,7 +55,11 @@ export function SidebarProvider({
   children: ReactNode;
 }) {
   const id = useId();
-  const small = useSyncExternalStore(subscribe, () => smallScreen.matches);
+  const small = useSyncExternalStore(
+    subscribe,
+    () => smallScreen().matches,
+    () => false,
+  );
   const [expanded, setExpanded] = useState(!defaultCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // So the drawer is not still open after turning a tablet and back.

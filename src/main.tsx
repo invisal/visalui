@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { DatabaseExample } from "./examples/database";
 import { MailExample } from "./examples/mail";
-import "./theme.css";
+import "./main.css";
 
 const Example = location.pathname.startsWith("/email") ? MailExample : DatabaseExample;
 
