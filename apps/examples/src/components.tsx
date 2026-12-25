@@ -12,6 +12,7 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
+  Checkbox,
   confirm,
   Dialog,
   DotChart,
@@ -25,6 +26,8 @@ import {
   LayoutHeader,
   Menu,
   Popover,
+  Radio,
+  RadioGroup,
   SearchInput,
   Select,
   Sidebar,
@@ -34,6 +37,7 @@ import {
   SidebarTrigger,
   SplitView,
   SplitViewPane,
+  Switch,
   Tab,
   Table,
   TableCell,
@@ -213,6 +217,82 @@ function Fields() {
         </Field.Root>
       </div>
     </Example>
+  );
+}
+
+function Choices() {
+  const [picked, setPicked] = useState(["orders"]);
+  const tables = ["orders", "customers", "products"];
+  const [sent, setSent] = useState("");
+  return (
+    <>
+      <Example name="Checkbox: off, on, some, disabled">
+        <div className="flex flex-col gap-2 pointer-coarse:gap-0">
+          <Checkbox
+            checked={picked.length === tables.length}
+            indeterminate={picked.length > 0 && picked.length < tables.length}
+            onCheckedChange={(all) => setPicked(all ? tables : [])}
+          >
+            All tables
+          </Checkbox>
+          {tables.map((name) => (
+            <Checkbox
+              key={name}
+              className="ml-6"
+              checked={picked.includes(name)}
+              onCheckedChange={(on) =>
+                setPicked(on ? [...picked, name] : picked.filter((other) => other !== name))
+              }
+            >
+              {name}
+            </Checkbox>
+          ))}
+          <Checkbox disabled>Disabled</Checkbox>
+          <Checkbox disabled defaultChecked>
+            Disabled and on
+          </Checkbox>
+        </div>
+      </Example>
+      <Example name="Switch: takes effect at once">
+        <div className="w-full max-w-sm divide-y divide-line rounded-lg border border-line-strong">
+          <Switch defaultChecked className="px-4 py-3" description="Every night at 03:00.">
+            Back up automatically
+          </Switch>
+          <Switch className="px-4 py-3">Email me when a backup fails</Switch>
+          <Switch className="px-4 py-3" disabled description="Needs the Team plan.">
+            Keep backups for a year
+          </Switch>
+        </div>
+      </Example>
+      <Example name="In a form. Try sending it empty">
+        <Form.Root
+          className="w-full max-w-sm"
+          onAction={(data) => setSent(JSON.stringify(Object.fromEntries(data)))}
+        >
+          <Field.Root name="plan">
+            <Field.Label>Backups</Field.Label>
+            <RadioGroup required>
+              <Radio value="daily" description="Kept for 7 days.">
+                Every day
+              </Radio>
+              <Radio value="hourly" description="Kept for 24 hours.">
+                Every hour
+              </Radio>
+              <Radio value="never">Never</Radio>
+            </RadioGroup>
+          </Field.Root>
+          <Field.Root name="agree">
+            <Checkbox required>I know this may slow down the database</Checkbox>
+          </Field.Root>
+          <Form.Footer className="items-center">
+            <Form.Submit>Save</Form.Submit>
+            <span role="status" className="min-w-0 break-words text-text-muted">
+              {sent}
+            </span>
+          </Form.Footer>
+        </Form.Root>
+      </Example>
+    </>
   );
 }
 
@@ -569,6 +649,7 @@ const sections = [
   ["input", "Input", Inputs],
   ["select", "Select", Selects],
   ["field", "Field", Fields],
+  ["choices", "Checkbox, Switch, Radio", Choices],
   ["form", "Form", Forms],
   ["menu", "Menu", Menus],
   ["popover", "Popover", Popovers],

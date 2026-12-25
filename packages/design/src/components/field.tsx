@@ -2,6 +2,7 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { ErrorCircle16Regular } from "@fluentui/react-icons";
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
+import { InField } from "./choice";
 
 /* Used as Field.Root, Field.Label and Field.Description. */
 
@@ -27,7 +28,7 @@ export function Root({
       className={twMerge("flex min-w-0 flex-col gap-1.5", className)}
       {...props}
     >
-      {children}
+      <InField value={true}>{children}</InField>
       <BaseField.Error
         match={error ? true : undefined}
         render={({ children, ...error }) => (
@@ -37,9 +38,9 @@ export function Root({
             <div className="min-w-0">{children}</div>
           </div>
         )}
-      >
-        {error}
-      </BaseField.Error>
+        // Even undefined children would replace the form's own message.
+        {...(error && { children: error })}
+      />
     </BaseField.Root>
   );
 }
