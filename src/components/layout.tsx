@@ -1,0 +1,58 @@
+import type { ComponentProps } from "react";
+import { twMerge } from "tailwind-merge";
+import { SidebarProvider } from "./sidebar";
+
+type LayoutProps = ComponentProps<"div"> & {
+  defaultSidebarCollapsed?: boolean;
+};
+
+/** Fills its parent. The content is a rounded panel inset on the sidebar color. */
+export function Layout({
+  className,
+  defaultSidebarCollapsed,
+  ...props
+}: LayoutProps) {
+  return (
+    <SidebarProvider defaultCollapsed={defaultSidebarCollapsed}>
+      <div
+        className={twMerge("flex h-full bg-sidebar text-text", className)}
+        {...props}
+      />
+    </SidebarProvider>
+  );
+}
+
+/** No padding, so a header or table can reach the edges. */
+export function LayoutContent({ className, ...props }: ComponentProps<"main">) {
+  return (
+    <main
+      className={twMerge(
+        "my-2 mr-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-content",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** Stays in place while LayoutBody scrolls. */
+export function LayoutHeader({ className, ...props }: ComponentProps<"header">) {
+  return (
+    <header
+      className={twMerge(
+        "flex h-12 shrink-0 items-center gap-2 border-b border-line px-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function LayoutBody({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={twMerge("min-h-0 flex-1 overflow-y-auto", className)}
+      {...props}
+    />
+  );
+}
