@@ -47,6 +47,7 @@ import {
 import { Tab, TabList, TabPanel, Tabs } from "../components/tabs";
 import { ThemeSwitcher } from "../components/theme-switcher";
 import { databases, queries, tables } from "./database-data";
+import { FlushBanner } from "./flush-banner";
 import { linkTo, usePath } from "./navigation";
 
 function TableView({ name }: { name: string }) {
@@ -175,66 +176,66 @@ function Home() {
           <h1 className="font-medium">Databases</h1>
           <ThemeSwitcher className="ml-auto" />
         </LayoutHeader>
-        <LayoutBody className="p-6">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6">
-            {/* Space for the banner. Its content is still to come. */}
-            <div className="h-36 rounded-lg bg-sidebar" />
-            <section aria-label="Databases" className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <SearchInput
-                  className="w-64 shrink"
-                  aria-label="Search databases"
-                  placeholder="Search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-                <Button variant="primary" className="ml-auto">
-                  <Add16Regular />
-                  New database
-                </Button>
-              </div>
-              <TableFrame>
-                <Table>
-                  <thead>
-                    <tr>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Engine</TableHead>
-                      <TableHead numeric>Size</TableHead>
-                      <TableHead>Region</TableHead>
-                      <TableHead>Last backup</TableHead>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {found.map((database) => (
-                      <TableRow key={database.name}>
-                        <TableCell>
-                          <a
-                            {...linkTo(`/database/${database.name}`)}
-                            className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                          >
-                            {database.name}
-                          </a>
-                        </TableCell>
-                        <TableCell>{database.engine}</TableCell>
-                        <TableCell numeric>{database.size}</TableCell>
-                        <TableCell>{database.region}</TableCell>
-                        <TableCell className={database.backup ? "" : "text-text-muted"}>
-                          {database.backup ?? "Never"}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                    {found.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={5} className="text-text-muted">
-                          No database matches “{search}”.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </tbody>
-                </Table>
-              </TableFrame>
-            </section>
-          </div>
+        <LayoutBody>
+          <FlushBanner />
+          <section
+            aria-label="Databases"
+            className="mx-auto flex max-w-6xl flex-col gap-3 p-6"
+          >
+            <div className="flex items-center gap-2">
+              <SearchInput
+                className="w-64 shrink"
+                aria-label="Search databases"
+                placeholder="Search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <Button variant="primary" className="ml-auto">
+                <Add16Regular />
+                New database
+              </Button>
+            </div>
+            <TableFrame>
+              <Table>
+                <thead>
+                  <tr>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Engine</TableHead>
+                    <TableHead numeric>Size</TableHead>
+                    <TableHead>Region</TableHead>
+                    <TableHead>Last backup</TableHead>
+                  </tr>
+                </thead>
+                <tbody>
+                  {found.map((database) => (
+                    <TableRow key={database.name}>
+                      <TableCell>
+                        <a
+                          {...linkTo(`/database/${database.name}`)}
+                          className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          {database.name}
+                        </a>
+                      </TableCell>
+                      <TableCell>{database.engine}</TableCell>
+                      <TableCell numeric>{database.size}</TableCell>
+                      <TableCell>{database.region}</TableCell>
+                      <TableCell className={database.backup ? "" : "text-text-muted"}>
+                        {database.backup ?? "Never"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {found.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-text-muted">
+                        No database matches “{search}”.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </tbody>
+              </Table>
+            </TableFrame>
+          </section>
         </LayoutBody>
       </LayoutContent>
     </>
