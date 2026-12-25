@@ -25,7 +25,7 @@ type SelectProps<T extends string> = Omit<
   required?: boolean;
 };
 
-/** Chooses one value from a list. Always give it a label, or an aria-label. */
+/** Chooses one value from a list. Goes in a Field.Root. Without one, give it an aria-label. */
 export function Select<T extends string>({
   options,
   value,
@@ -52,9 +52,9 @@ export function Select<T extends string>({
     >
       <BaseSelect.Trigger
         className={twMerge(
-          // Looks like Input, as they often share a form.
-          "flex h-8 w-full min-w-0 items-center gap-2 rounded-md bg-content pr-2 pl-3 text-left inset-ring inset-ring-text/15 select-none",
-          "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
+          // Looks like Input, as they share forms.
+          "flex h-8 pointer-coarse:h-10 w-full min-w-0 items-center gap-2 rounded-md bg-content pr-2 pl-3 text-left inset-ring inset-ring-text/30 select-none",
+          "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent aria-invalid:inset-ring-danger-text",
           "data-disabled:opacity-50",
           className,
         )}

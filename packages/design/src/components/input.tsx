@@ -1,22 +1,38 @@
+import { Field as BaseField } from "@base-ui/react/field";
 import { Search20Regular } from "@fluentui/react-icons";
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
 
-/** Always give it a label, or an aria-label when there is no room for one. */
+// Flat, and the same as Select, as they share forms. Only buttons are raised.
+const control = [
+  "w-full min-w-0 rounded-md bg-content px-3 inset-ring inset-ring-text/30",
+  "placeholder:text-text-muted placeholder:opacity-100",
+  "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
+  "aria-invalid:inset-ring-danger-text aria-invalid:focus-visible:outline-danger-text",
+  "disabled:opacity-50",
+  // iPhones zoom the page when a focused input has text under 16px.
+  "pointer-coarse:text-base",
+];
+
+/** Goes in a Field.Root. Without one, give it an aria-label. */
 export function Input({ className, ...props }: ComponentProps<"input">) {
+  return <BaseField.Control className={twMerge(control, "h-8 pointer-coarse:h-10", className)} {...props} />;
+}
+
+/** For more than one line. It grows with its text. */
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
-    <input
-      className={twMerge(
-        "h-8 w-full min-w-0 rounded-md bg-content px-3 inset-ring inset-ring-text/15",
-        "placeholder:text-text-muted placeholder:opacity-100",
-        "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
-        "aria-invalid:inset-ring-danger-text",
-        "disabled:opacity-50",
-        // iPhones zoom the page when a focused input has text under 16px.
-        "pointer-coarse:text-base",
-        className,
-      )}
-      {...props}
+    <BaseField.Control
+      render={
+        <textarea
+          className={twMerge(
+            control,
+            "block field-sizing-content max-h-80 min-h-20 resize-none py-1.5",
+            className,
+          )}
+          {...props}
+        />
+      }
     />
   );
 }
@@ -27,7 +43,7 @@ export function SearchInput({ className, ...props }: ComponentProps<"input">) {
     <div className={twMerge("relative shrink-0", className)}>
       <Search20Regular
         aria-hidden="true"
-        className="pointer-events-none absolute top-1.5 left-2 text-text-muted"
+        className="pointer-events-none absolute inset-y-0 left-2 my-auto text-text-muted"
       />
       <Input
         type="search"

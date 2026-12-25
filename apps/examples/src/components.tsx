@@ -15,6 +15,8 @@ import {
   confirm,
   Dialog,
   DotChart,
+  Field,
+  Form,
   Input,
   Layout,
   LayoutBody,
@@ -43,6 +45,7 @@ import {
   TabList,
   TabPanel,
   Tabs,
+  Textarea,
   ThemeSwitcher,
 } from "@visaldb/design";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
@@ -73,6 +76,9 @@ function Buttons() {
             Small
           </Button>
           <Button variant={variant} size="icon" aria-label="Archive">
+            <Archive16Regular />
+          </Button>
+          <Button variant={variant} size="icon-sm" aria-label="Archive, small">
             <Archive16Regular />
           </Button>
           <Button variant={variant} disabled>
@@ -172,6 +178,86 @@ function Popovers() {
   );
 }
 
+function Fields() {
+  const help = <Field.Description>Used in the address, so keep it short.</Field.Description>;
+  return (
+    <Example name="Alone, with help, with an error, with both, disabled, and a Select">
+      <div className="grid w-full gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <Field.Root>
+          <Field.Label>Name</Field.Label>
+          <Input defaultValue="blog" />
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Name</Field.Label>
+          <Input defaultValue="blog" />
+          {help}
+        </Field.Root>
+        <Field.Root error="This name is already used.">
+          <Field.Label>Name</Field.Label>
+          <Input defaultValue="blog" />
+        </Field.Root>
+        <Field.Root error="This name is already used.">
+          <Field.Label>Name</Field.Label>
+          <Input defaultValue="blog" />
+          {help}
+        </Field.Root>
+        <Field.Root disabled>
+          <Field.Label>Name</Field.Label>
+          <Input defaultValue="blog" />
+          {help}
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Engine</Field.Label>
+          <Select options={engines} defaultValue="postgres" />
+          <Field.Description>You can’t change this later.</Field.Description>
+        </Field.Root>
+      </div>
+    </Example>
+  );
+}
+
+function Forms() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <Example name="Try saving it empty, then with the name “blog”">
+      <Form.Root
+        className="w-full max-w-sm"
+        onAction={async (data) => {
+          setSaved(false);
+          await new Promise((done) => setTimeout(done, 600));
+          if (data.get("name") === "blog") return { name: "This name is already used." };
+          if (data.get("name") === "offline") return "Could not reach the server. Try again.";
+          setSaved(true);
+        }}
+      >
+        <Field.Root name="name">
+          <Field.Label>Name</Field.Label>
+          <Input required autoComplete="off" />
+          <Field.Description>Used in the address, so keep it short.</Field.Description>
+        </Field.Root>
+        <Field.Root name="email">
+          <Field.Label>Alerts go to</Field.Label>
+          <Input type="email" placeholder="name@example.com" />
+        </Field.Root>
+        <Field.Root name="engine">
+          <Field.Label>Engine</Field.Label>
+          <Select options={engines} placeholder="Choose one" required />
+        </Field.Root>
+        <Field.Root name="notes">
+          <Field.Label>Notes</Field.Label>
+          <Textarea />
+        </Field.Root>
+        <Form.Footer className="items-center">
+          <Form.Submit>Save</Form.Submit>
+          <span role="status" className="text-text-muted">
+            {saved && "Saved"}
+          </span>
+        </Form.Footer>
+      </Form.Root>
+    </Example>
+  );
+}
+
 function Dialogs() {
   const [answer, setAnswer] = useState("");
   return (
@@ -215,7 +301,7 @@ function Dialogs() {
         <Dialog.Root>
           <Dialog.Trigger>Three buttons</Dialog.Trigger>
           <Dialog.Content>
-            <Dialog.Title>Save your changes?</Dialog.Title>
+            <Dialog.Title plain>Save your changes?</Dialog.Title>
             <Dialog.Footer>
               <Dialog.Close>Don’t save</Dialog.Close>
               <Dialog.Close>Cancel</Dialog.Close>
@@ -279,9 +365,8 @@ function TabsExample() {
             trailing={
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 aria-label="New tab"
-                className="size-7"
                 onClick={() => setOpen([...open, `table_${open.length + 1}`])}
               >
                 <Add16Regular />
@@ -483,6 +568,8 @@ const sections = [
   ["button", "Button", Buttons],
   ["input", "Input", Inputs],
   ["select", "Select", Selects],
+  ["field", "Field", Fields],
+  ["form", "Form", Forms],
   ["menu", "Menu", Menus],
   ["popover", "Popover", Popovers],
   ["dialog", "Dialog", Dialogs],

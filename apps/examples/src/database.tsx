@@ -19,13 +19,15 @@ import {
   Table20Filled,
   Table20Regular,
 } from "@fluentui/react-icons";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
   confirm,
   Dialog,
+  Field,
+  Form,
   Input,
   Layout,
   LayoutBody,
@@ -70,7 +72,6 @@ function FilterButton({
   filter: Filter | null;
   onChange: (filter: Filter | null) => void;
 }) {
-  const id = useId();
   const [open, setOpen] = useState(false);
   const [column, setColumn] = useState(columns[0]);
   return (
@@ -80,40 +81,34 @@ function FilterButton({
         {filter ? `${filter.column}: ${filter.text}` : "Filter"}
       </Popover.Trigger>
       <Popover.Content aria-label="Filter rows">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
+        <Form.Root
+          onAction={(data) => {
             const text = String(data.get("text")).trim();
             onChange(text ? { column, text } : null);
             setOpen(false);
           }}
         >
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-column`}>Column</label>
+          <Field.Root>
+            <Field.Label>Column</Field.Label>
             <Select
-              id={`${id}-column`}
               options={columns.map((column) => ({ value: column, label: column }))}
               value={column}
               onValueChange={setColumn}
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-text`}>Contains</label>
-            <Input id={`${id}-text`} name="text" defaultValue={filter?.text} />
-          </div>
-          <div className="flex justify-end gap-2">
+          </Field.Root>
+          <Field.Root name="text">
+            <Field.Label>Contains</Field.Label>
+            <Input defaultValue={filter?.text} />
+          </Field.Root>
+          <Form.Footer className="justify-end">
             {filter && (
               <Popover.Close variant="ghost" onClick={() => onChange(null)}>
                 Clear
               </Popover.Close>
             )}
-            <Button type="submit" variant="primary">
-              Apply
-            </Button>
-          </div>
-        </form>
+            <Form.Submit>Apply</Form.Submit>
+          </Form.Footer>
+        </Form.Root>
       </Popover.Content>
     </Popover.Root>
   );
@@ -234,13 +229,11 @@ function NewDatabase({
   taken: string[];
   onCreate: (database: Database) => void;
 }) {
-  const id = useId();
   return (
     <Dialog.Root
       onAction={(data) => {
         const name = String(data.get("name")).trim();
-        if (!name) return "Enter a name.";
-        if (taken.includes(name)) return `There is already a database called ${name}.`;
+        if (taken.includes(name)) return { name: "This name is already used." };
         onCreate({
           name,
           engine: String(data.get("engine")),
@@ -257,24 +250,20 @@ function NewDatabase({
       <Dialog.Content>
         <Dialog.Title>New database</Dialog.Title>
         <Dialog.Body>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-name`}>Name</label>
-            <Input id={`${id}-name`} name="name" autoComplete="off" />
-          </div>
+          <Field.Root name="name">
+            <Field.Label>Name</Field.Label>
+            <Input required autoComplete="off" />
+          </Field.Root>
           {(["engine", "region"] as const).map((field) => {
             const values = [...new Set(databases.map((database) => database[field]))];
             return (
-              <div key={field} className="flex flex-col gap-1.5">
-                <label htmlFor={`${id}-${field}`} className="capitalize">
-                  {field}
-                </label>
+              <Field.Root key={field} name={field}>
+                <Field.Label className="capitalize">{field}</Field.Label>
                 <Select
-                  id={`${id}-${field}`}
-                  name={field}
                   options={values.map((value) => ({ value, label: value }))}
                   defaultValue={values[0]}
                 />
-              </div>
+              </Field.Root>
             );
           })}
         </Dialog.Body>
@@ -309,9 +298,8 @@ function DatabaseMenu({
     <Menu.Root>
       <Menu.Trigger
         variant="ghost"
-        size="icon"
+        size="icon-sm"
         aria-label={`Actions for ${name}`}
-        className="-my-1 size-7"
       >
         <MoreHorizontal16Regular />
       </Menu.Trigger>

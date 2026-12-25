@@ -39,9 +39,9 @@ function Question({
     >
       {/* Enter should answer a harmless question, but not delete something. */}
       <Dialog.Content initialFocus={danger ? undefined : main}>
-        <Dialog.Title>{title}</Dialog.Title>
+        <Dialog.Title plain>{title}</Dialog.Title>
         {description && (
-          <Dialog.Body>
+          <Dialog.Body className="pt-2">
             <Dialog.Description>{description}</Dialog.Description>
           </Dialog.Body>
         )}

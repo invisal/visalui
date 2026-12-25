@@ -10,11 +10,14 @@ const variants = {
   danger: `bg-danger text-on-danger shadow-raised hover:bg-danger-hover ${pressed}`,
 };
 
+// Taller on touch screens. Input and Select match md.
 const sizes = {
-  sm: "h-7 px-2.5 text-xs",
-  md: "h-8 px-3",
-  /** Square, for a single icon. Give the button an aria-label. */
-  icon: "size-8",
+  sm: "h-7 px-2.5 text-xs pointer-coarse:h-9 pointer-coarse:px-3",
+  md: "h-8 px-3 pointer-coarse:h-10",
+  /** Square, for a single icon. Give the button an aria-label. Touch reaches past its edge. */
+  icon: "size-8 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1",
+  /** As tall as sm. Fits in a table row or a tab bar. */
+  "icon-sm": "size-7 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1",
 };
 
 type ButtonProps = ComponentProps<"button"> & {

@@ -1,23 +1,21 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import {
   Children,
-  createContext,
   useContext,
   useState,
   type ComponentProps,
-  type FormEvent,
   type ReactNode,
 } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "./button";
+import { FormContext, FormElement, FormError, useAction, type Action } from "./form";
 import { popup } from "./popup-style";
 
 /* Used as Dialog.Root, Dialog.Trigger and so on. */
 
 type ButtonProps = ComponentProps<typeof Button>;
 
-/** false keeps the dialog open. So does a message, which Dialog.Body shows. */
-export type ActionResult = void | boolean | string;
+export { Submit } from "./form";
 
 type RootProps = {
   open?: boolean;
@@ -26,20 +24,14 @@ type RootProps = {
   onClosed?: () => void;
   /**
    * Runs on Dialog.Submit, or Enter in a field, with the fields by their name.
-   * The dialog closes when it is done, and waits if it is async.
+   * The dialog closes when it is done, and waits if it is async. It stays open
+   * if this returns a message, or messages by field, and shows them.
    */
-  onAction?: (data: FormData) => ActionResult | Promise<ActionResult>;
+  onAction?: Action;
   /** Whether a click outside closes it. Not with onAction, to keep what was typed. */
   closeOnClickOutside?: boolean;
   children?: ReactNode;
 };
-
-const DialogContext = createContext({
-  pending: false,
-  error: "",
-  clearError: () => {},
-  submit: (_event: FormEvent<HTMLFormElement>) => {},
-});
 
 /**
  * Stops everything else until it is answered, so keep it for short forms. For a
@@ -54,37 +46,19 @@ export function Root({
   children,
 }: RootProps) {
   const [ownOpen, setOwnOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-
   const setOpen = (next: boolean) => {
-    if (next) setError("");
+    if (next) form.clearError();
     setOwnOpen(next);
     onOpenChange?.(next);
   };
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    // React also sends it to a form that the dialog was opened from.
-    event.stopPropagation();
-    if (pending || !onAction) return;
-    setPending(true);
-    setError("");
-    try {
-      const result = await onAction(new FormData(event.currentTarget));
-      if (typeof result === "string") setError(result);
-      else if (result !== false) setOpen(false);
-    } finally {
-      setPending(false);
-    }
-  };
+  const form = useAction(onAction, () => setOpen(false));
 
   return (
-    <DialogContext value={{ pending, error, clearError: () => setError(""), submit }}>
+    <FormContext value={form}>
       <BaseDialog.Root
         open={open ?? ownOpen}
         onOpenChange={(next) => {
-          if (!pending) setOpen(next);
+          if (!form.pending) setOpen(next);
         }}
         onOpenChangeComplete={(next) => {
           if (!next) onClosed?.();
@@ -93,7 +67,7 @@ export function Root({
       >
         {children}
       </BaseDialog.Root>
-    </DialogContext>
+    </FormContext>
   );
 }
 
@@ -113,7 +87,6 @@ type ContentProps = Omit<ComponentProps<typeof BaseDialog.Popup>, "className"> &
 
 /** Holds a Title, a Body and a Footer. If it is too long for the screen, it scrolls. */
 export function Content({ className, children, ...props }: ContentProps) {
-  const { submit, clearError } = useContext(DialogContext);
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="fixed inset-0 z-30 bg-black/40 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
@@ -126,13 +99,9 @@ export function Content({ className, children, ...props }: ContentProps) {
           )}
           {...props}
         >
-          <form
-            onSubmit={submit}
-            onChange={clearError}
-            className="not-has-data-dialog-footer:pb-5"
-          >
+          <FormElement className="not-has-data-dialog-footer:pb-5">
             {children}
-          </form>
+          </FormElement>
         </BaseDialog.Popup>
       </BaseDialog.Viewport>
     </BaseDialog.Portal>
@@ -140,29 +109,38 @@ export function Content({ className, children, ...props }: ContentProps) {
 }
 
 /** Every dialog needs one. Screen readers say it when the dialog opens. */
-export function Title({ className, ...props }: ComponentProps<"h2">) {
+export function Title({
+  plain,
+  className,
+  ...props
+}: ComponentProps<"h2"> & {
+  /** For a short question, which needs no heading above it. */
+  plain?: boolean;
+}) {
   return (
-    <BaseDialog.Title className={twMerge("px-5 pt-5 font-semibold", className)} {...props} />
+    <BaseDialog.Title
+      className={twMerge(
+        "mx-5 mt-5 font-semibold",
+        !plain && "text-base",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
 /** Spaces out its children, and shows the message from onAction after them. */
 export function Body({ className, children, ...props }: ComponentProps<"div">) {
-  const { error } = useContext(DialogContext);
   return (
     <div
       className={twMerge(
-        "flex flex-col gap-4 px-5 pt-4 has-[>[data-dialog-description]:first-child]:pt-2",
+        "flex flex-col gap-4 px-5 pt-4",
         className,
       )}
       {...props}
     >
       {children}
-      {error && (
-        <p role="alert" className="text-danger-text">
-          {error}
-        </p>
-      )}
+      <FormError />
     </div>
   );
 }
@@ -171,7 +149,6 @@ export function Body({ className, children, ...props }: ComponentProps<"div">) {
 export function Description({ className, ...props }: ComponentProps<"p">) {
   return (
     <BaseDialog.Description
-      data-dialog-description=""
       className={twMerge("text-text-muted", className)}
       {...props}
     />
@@ -208,25 +185,10 @@ export function Footer({ className, children, ...props }: ComponentProps<"div">)
 
 /** A Button that closes the dialog, such as "Cancel". */
 export function Close({ children, disabled, ...props }: ButtonProps) {
-  const { pending } = useContext(DialogContext);
+  const { pending } = useContext(FormContext);
   return (
     <BaseDialog.Close disabled={disabled || pending} render={<Button {...props} />}>
       {children}
     </BaseDialog.Close>
-  );
-}
-
-/** The main Button. It runs onAction, and dims until that is done. */
-export function Submit({ className, ...props }: Omit<ButtonProps, "type">) {
-  const { pending } = useContext(DialogContext);
-  return (
-    <Button
-      type="submit"
-      variant="primary"
-      // Not disabled, which would lose the focus.
-      aria-disabled={pending}
-      className={twMerge("aria-disabled:opacity-50", className)}
-      {...props}
-    />
   );
 }

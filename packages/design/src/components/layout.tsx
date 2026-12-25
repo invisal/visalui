@@ -42,7 +42,7 @@ export function LayoutHeader({ className, ...props }: ComponentProps<"header">) 
   return (
     <header
       className={twMerge(
-        "flex h-11 shrink-0 items-center gap-2 border-b border-line px-4",
+        "flex h-11 pointer-coarse:h-14 shrink-0 items-center gap-2 border-b border-line px-4",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ export function LayoutFooter({ className, ...props }: ComponentProps<"footer">) 
   return (
     <footer
       className={twMerge(
-        "flex h-9 shrink-0 items-center gap-2 border-t border-line px-4 text-xs text-text-muted",
+        "flex h-9 pointer-coarse:h-12 shrink-0 items-center gap-2 border-t border-line px-4 text-xs text-text-muted",
         className,
       )}
       {...props}
