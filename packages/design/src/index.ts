@@ -21,6 +21,7 @@ export {
   SidebarTrigger,
   useSidebar,
 } from "./components/sidebar";
+export * from "./components/slider";
 export * from "./components/split-view";
 export * from "./components/switch";
 export * from "./components/table";

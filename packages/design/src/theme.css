@@ -25,6 +25,12 @@
     0 1px 2px rgb(20 30 45 / 0.2);
   --raised-soft:
     inset 0 -1px 0 rgb(20 30 45 / 0.1), 0 1px 2px rgb(20 30 45 / 0.09);
+  /* The handle of a Slider. Lighter than --primary, or its shading would not show. */
+  --knob: oklch(0.46 0.022 255);
+  --knob-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.5), inset 0 -3px 4px rgb(0 0 0 / 0.35),
+    0 0 0 1px rgb(20 30 45 / 0.55), 0 1px 1px rgb(20 30 45 / 0.2),
+    0 3px 6px rgb(20 30 45 / 0.35);
   --primary: oklch(0.31 0.022 255);
   --primary-hover: oklch(0.38 0.024 255);
   --on-primary: oklch(1 0 0);
@@ -61,6 +67,10 @@
   --raised-soft:
     inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.25),
     0 0 0 1px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.35);
+  --knob: oklch(0.96 0.005 250);
+  --knob-shadow:
+    inset 0 -2px 2px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.5),
+    0 2px 5px rgb(0 0 0 / 0.6);
   --primary: oklch(0.93 0.008 250);
   --primary-hover: oklch(0.84 0.012 250);
   --on-primary: oklch(0.2 0.015 255);
@@ -108,6 +118,8 @@
   --color-control: var(--control);
   --color-control-hover: var(--control-hover);
   --color-control-line: var(--control-line);
+  --color-knob: var(--knob);
+  --shadow-knob: var(--knob-shadow);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
