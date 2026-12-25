@@ -1,6 +1,7 @@
 import {
   Add16Regular,
   Archive16Regular,
+  Copy16Regular,
   Delete16Regular,
   Document20Regular,
   Folder20Filled,
@@ -11,6 +12,8 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
+  confirm,
+  Dialog,
   DotChart,
   Input,
   Layout,
@@ -18,7 +21,10 @@ import {
   LayoutContent,
   LayoutFooter,
   LayoutHeader,
+  Menu,
+  Popover,
   SearchInput,
+  Select,
   Sidebar,
   SidebarItem,
   SidebarSeparator,
@@ -88,6 +94,161 @@ function Inputs() {
       </Example>
       <Example name="SearchInput">
         <SearchInput aria-label="Search" placeholder="Search" className="w-56" />
+      </Example>
+    </>
+  );
+}
+
+const engines = [
+  { value: "postgres", label: "PostgreSQL 17" },
+  { value: "mysql", label: "MySQL 8.4" },
+  { value: "sqlite", label: "SQLite", disabled: true },
+  { value: "long", label: long },
+];
+const many = Array.from({ length: 40 }, (_, i) => ({
+  value: String(i),
+  label: `Option ${i + 1}`,
+}));
+
+function Selects() {
+  return (
+    <>
+      <Example name="Empty, chosen, disabled">
+        <Select aria-label="Empty" options={engines} placeholder="Choose one" className="w-56" />
+        <Select aria-label="Chosen" options={engines} defaultValue="mysql" className="w-56" />
+        <Select aria-label="Disabled" options={engines} defaultValue="mysql" disabled className="w-56" />
+      </Example>
+      <Example name="Long text, and a long list">
+        <Select aria-label="Long text" options={engines} defaultValue="long" className="w-56" />
+        <Select aria-label="Long list" options={many} defaultValue="30" className="w-56" />
+      </Example>
+    </>
+  );
+}
+
+function Menus() {
+  const [lines, setLines] = useState(true);
+  return (
+    <Example name="With icons, and with checkboxes">
+      <Menu.Root>
+        <Menu.Trigger>Actions</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Item icon={<Copy16Regular />} trailing="Ctrl C">
+            Copy
+          </Menu.Item>
+          <Menu.Item icon={<Archive16Regular />} disabled>
+            Archive
+          </Menu.Item>
+          <Menu.Separator />
+          <Menu.Item icon={<Delete16Regular />} danger>
+            Delete…
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Root>
+      <Menu.Root>
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Content>
+          <Menu.CheckboxItem checked={lines} onCheckedChange={setLines}>
+            Grid lines
+          </Menu.CheckboxItem>
+          <Menu.CheckboxItem>Row numbers</Menu.CheckboxItem>
+        </Menu.Content>
+      </Menu.Root>
+    </Example>
+  );
+}
+
+function Popovers() {
+  return (
+    <Example name="With a control">
+      <Popover.Root>
+        <Popover.Trigger>Rename</Popover.Trigger>
+        <Popover.Content aria-label="Rename" className="flex gap-2">
+          <Input aria-label="Name" defaultValue="shop_production" className="flex-1" />
+          <Popover.Close variant="primary">Save</Popover.Close>
+        </Popover.Content>
+      </Popover.Root>
+    </Example>
+  );
+}
+
+function Dialogs() {
+  const [answer, setAnswer] = useState("");
+  return (
+    <>
+      <Example name="A form that takes a second, long content, and three buttons">
+        <Dialog.Root
+          onAction={async (data) => {
+            await new Promise((done) => setTimeout(done, 1000));
+            if (data.get("name") === "shop_staging") return "Choose a different name.";
+          }}
+        >
+          <Dialog.Trigger>Rename…</Dialog.Trigger>
+          <Dialog.Content>
+            <Dialog.Title>Rename database</Dialog.Title>
+            <Dialog.Body>
+              <Dialog.Description>
+                Apps that use the old name will stop working.
+              </Dialog.Description>
+              <Input name="name" aria-label="Name" defaultValue="shop_staging" />
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Dialog.Close>Cancel</Dialog.Close>
+              <Dialog.Submit>Rename</Dialog.Submit>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Root>
+        <Dialog.Root>
+          <Dialog.Trigger>Long</Dialog.Trigger>
+          <Dialog.Content>
+            <Dialog.Title>Long content</Dialog.Title>
+            <Dialog.Body>
+              {many.map(({ value, label }) => (
+                <p key={value}>{label}</p>
+              ))}
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Dialog.Close>Close</Dialog.Close>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Root>
+        <Dialog.Root>
+          <Dialog.Trigger>Three buttons</Dialog.Trigger>
+          <Dialog.Content>
+            <Dialog.Title>Save your changes?</Dialog.Title>
+            <Dialog.Footer>
+              <Dialog.Close>Don’t save</Dialog.Close>
+              <Dialog.Close>Cancel</Dialog.Close>
+              <Dialog.Close variant="primary">Save</Dialog.Close>
+            </Dialog.Footer>
+          </Dialog.Content>
+        </Dialog.Root>
+      </Example>
+      <Example name="confirm()">
+        <Button
+          onClick={async () => {
+            const sure = await confirm({ title: "Send the invoice now?", action: "Send" });
+            setAnswer(sure ? "Sent" : "Not sent");
+          }}
+        >
+          Send…
+        </Button>
+        <Button
+          onClick={async () => {
+            const sure = await confirm({
+              title: "Delete shop_staging?",
+              description: "You can’t undo this.",
+              action: "Delete",
+              danger: true,
+            });
+            setAnswer(sure ? "Deleted" : "Not deleted");
+          }}
+        >
+          Delete…
+        </Button>
+        <span role="status" className="text-text-muted">
+          {answer}
+        </span>
       </Example>
     </>
   );
@@ -321,6 +482,10 @@ function Example({
 const sections = [
   ["button", "Button", Buttons],
   ["input", "Input", Inputs],
+  ["select", "Select", Selects],
+  ["menu", "Menu", Menus],
+  ["popover", "Popover", Popovers],
+  ["dialog", "Dialog", Dialogs],
   ["tabs", "Tabs", TabsExample],
   ["breadcrumb", "Breadcrumb", Breadcrumbs],
   ["table", "Table", Tables],

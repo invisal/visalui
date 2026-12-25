@@ -48,6 +48,35 @@ import {
 
 Icons come from `@fluentui/react-icons`: 20px in navigation, 16px in buttons.
 
+## Dialogs
+
+```tsx
+<Dialog.Root
+  onAction={async (data) => {
+    if (!data.get("name")) return "Enter a name."; // stays open and shows it
+    await create(data.get("name")); // closes when done
+  }}
+>
+  <Dialog.Trigger variant="primary">New database</Dialog.Trigger>
+  <Dialog.Content>
+    <Dialog.Title>New database</Dialog.Title>
+    <Dialog.Body>
+      <Input name="name" aria-label="Name" />
+    </Dialog.Body>
+    <Dialog.Footer>
+      <Dialog.Close>Cancel</Dialog.Close>
+      <Dialog.Submit>Create</Dialog.Submit>
+    </Dialog.Footer>
+  </Dialog.Content>
+</Dialog.Root>
+```
+
+For a yes or no question, `confirm` works from any event handler:
+
+```tsx
+if (await confirm({ title: "Delete blog?", action: "Delete", danger: true })) remove();
+```
+
 ## Dark mode
 
 The theme is dark when `<html>` has the `dark` class. `ThemeSwitcher` changes and

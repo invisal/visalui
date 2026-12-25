@@ -10,6 +10,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
         "h-8 w-full min-w-0 rounded-md bg-content px-3 inset-ring inset-ring-text/15",
         "placeholder:text-text-muted placeholder:opacity-100",
         "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
+        "aria-invalid:inset-ring-danger-text",
         "disabled:opacity-50",
         // iPhones zoom the page when a focused input has text under 16px.
         "pointer-coarse:text-base",

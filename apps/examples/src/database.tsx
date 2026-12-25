@@ -1,5 +1,7 @@
 import {
   Add16Regular,
+  ArrowDownload16Regular,
+  Copy16Regular,
   Database20Filled,
   Database20Regular,
   DataUsage20Regular,
@@ -9,6 +11,7 @@ import {
   DocumentText20Regular,
   Filter16Regular,
   History20Regular,
+  MoreHorizontal16Regular,
   People20Regular,
   Play16Filled,
   Settings20Regular,
@@ -16,17 +19,23 @@ import {
   Table20Filled,
   Table20Regular,
 } from "@fluentui/react-icons";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
+  confirm,
+  Dialog,
+  Input,
   Layout,
   LayoutBody,
   LayoutContent,
   LayoutFooter,
   LayoutHeader,
+  Menu,
+  Popover,
   SearchInput,
+  Select,
   Sidebar,
   SidebarItem,
   SidebarScroll,
@@ -50,9 +59,79 @@ import { databases, queries, tables } from "./database-data";
 import { OverviewBanner } from "./overview-banner";
 import { linkTo, usePath } from "./navigation";
 
+type Filter = { column: string; text: string };
+
+function FilterButton({
+  columns,
+  filter,
+  onChange,
+}: {
+  columns: string[];
+  filter: Filter | null;
+  onChange: (filter: Filter | null) => void;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [column, setColumn] = useState(columns[0]);
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger>
+        <Filter16Regular />
+        {filter ? `${filter.column}: ${filter.text}` : "Filter"}
+      </Popover.Trigger>
+      <Popover.Content aria-label="Filter rows">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const text = String(data.get("text")).trim();
+            onChange(text ? { column, text } : null);
+            setOpen(false);
+          }}
+        >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${id}-column`}>Column</label>
+            <Select
+              id={`${id}-column`}
+              options={columns.map((column) => ({ value: column, label: column }))}
+              value={column}
+              onValueChange={setColumn}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${id}-text`}>Contains</label>
+            <Input id={`${id}-text`} name="text" defaultValue={filter?.text} />
+          </div>
+          <div className="flex justify-end gap-2">
+            {filter && (
+              <Popover.Close variant="ghost" onClick={() => onChange(null)}>
+                Clear
+              </Popover.Close>
+            )}
+            <Button type="submit" variant="primary">
+              Apply
+            </Button>
+          </div>
+        </form>
+      </Popover.Content>
+    </Popover.Root>
+  );
+}
+
 function TableView({ name }: { name: string }) {
   const { columns, rows, count } = tables[name];
   const [selected, setSelected] = useState<number[]>([]);
+  const [filter, setFilter] = useState<Filter | null>(null);
+  const filterColumn = columns.findIndex(({ name }) => name === filter?.column);
+  // Keeps each row's number, which the selection is based on.
+  const shown = rows
+    .map((row, index) => ({ row, index }))
+    .filter(
+      ({ row }) =>
+        !filter ||
+        (row[filterColumn] ?? "null").toLowerCase().includes(filter.text.toLowerCase()),
+    );
   const toggle = (row: number) =>
     setSelected((current) =>
       current.includes(row)
@@ -62,10 +141,11 @@ function TableView({ name }: { name: string }) {
   return (
     <>
       <LayoutHeader>
-        <Button>
-          <Filter16Regular />
-          Filter
-        </Button>
+        <FilterButton
+          columns={columns.map(({ name }) => name)}
+          filter={filter}
+          onChange={setFilter}
+        />
         {selected.length > 0 && (
           <Button variant="ghost">
             <Delete16Regular />
@@ -91,7 +171,7 @@ function TableView({ name }: { name: string }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, index) => (
+            {shown.map(({ row, index }) => (
               <TableRow key={index} selected={selected.includes(index)}>
                 <TableRowNumber
                   aria-label={`Select row ${index + 1}`}
@@ -112,7 +192,9 @@ function TableView({ name }: { name: string }) {
       </LayoutBody>
       <LayoutFooter>
         <span className="tabular-nums">
-          Rows 1 to {rows.length} of {count}
+          {filter
+            ? `${shown.length} of the ${rows.length} rows here match`
+            : `Rows 1 to ${rows.length} of ${count}`}
         </span>
         <div className="ml-auto flex gap-1">
           <Button variant="ghost" size="sm" disabled>
@@ -143,8 +225,123 @@ function QueryView({ name }: { name: string }) {
   );
 }
 
+type Database = (typeof databases)[number];
+
+function NewDatabase({
+  taken,
+  onCreate,
+}: {
+  taken: string[];
+  onCreate: (database: Database) => void;
+}) {
+  const id = useId();
+  return (
+    <Dialog.Root
+      onAction={(data) => {
+        const name = String(data.get("name")).trim();
+        if (!name) return "Enter a name.";
+        if (taken.includes(name)) return `There is already a database called ${name}.`;
+        onCreate({
+          name,
+          engine: String(data.get("engine")),
+          region: String(data.get("region")),
+          size: "0 MB",
+          backup: null,
+        });
+      }}
+    >
+      <Dialog.Trigger variant="primary" className="ml-auto">
+        <Add16Regular />
+        New database
+      </Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Title>New database</Dialog.Title>
+        <Dialog.Body>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${id}-name`}>Name</label>
+            <Input id={`${id}-name`} name="name" autoComplete="off" />
+          </div>
+          {(["engine", "region"] as const).map((field) => {
+            const values = [...new Set(databases.map((database) => database[field]))];
+            return (
+              <div key={field} className="flex flex-col gap-1.5">
+                <label htmlFor={`${id}-${field}`} className="capitalize">
+                  {field}
+                </label>
+                <Select
+                  id={`${id}-${field}`}
+                  name={field}
+                  options={values.map((value) => ({ value, label: value }))}
+                  defaultValue={values[0]}
+                />
+              </div>
+            );
+          })}
+        </Dialog.Body>
+        <Dialog.Footer>
+          <Dialog.Close>Cancel</Dialog.Close>
+          <Dialog.Submit>Create</Dialog.Submit>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+
+function DatabaseMenu({
+  name,
+  onBackup,
+  onDelete,
+}: {
+  name: string;
+  onBackup: () => void;
+  onDelete: () => void;
+}) {
+  const askToDelete = async () => {
+    const sure = await confirm({
+      title: `Delete ${name}?`,
+      description: "This deletes all of its tables and backups. You can’t undo it.",
+      action: "Delete database",
+      danger: true,
+    });
+    if (sure) onDelete();
+  };
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        variant="ghost"
+        size="icon"
+        aria-label={`Actions for ${name}`}
+        className="-my-1 size-7"
+      >
+        <MoreHorizontal16Regular />
+      </Menu.Trigger>
+      <Menu.Content align="end">
+        <Menu.Item
+          icon={<Copy16Regular />}
+          onClick={() => navigator.clipboard?.writeText(name).catch(() => {})}
+        >
+          Copy name
+        </Menu.Item>
+        <Menu.Item icon={<ArrowDownload16Regular />} onClick={onBackup}>
+          Back up now
+        </Menu.Item>
+        <Menu.Separator />
+        <Menu.Item danger icon={<Delete16Regular />} onClick={askToDelete}>
+          Delete…
+        </Menu.Item>
+      </Menu.Content>
+    </Menu.Root>
+  );
+}
+
 /** The front page: its own menu, and the databases to choose from. */
-function Home() {
+function Home({
+  databases,
+  onChange,
+}: {
+  databases: Database[];
+  onChange: (databases: Database[]) => void;
+}) {
   const [search, setSearch] = useState("");
   const found = databases.filter(({ name }) =>
     name.toLowerCase().includes(search.trim().toLowerCase()),
@@ -190,10 +387,10 @@ function Home() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
-              <Button variant="primary" className="ml-auto">
-                <Add16Regular />
-                New database
-              </Button>
+              <NewDatabase
+                taken={databases.map(({ name }) => name)}
+                onCreate={(database) => onChange([database, ...databases])}
+              />
             </div>
             <TableFrame>
               <Table>
@@ -204,6 +401,9 @@ function Home() {
                     <TableHead numeric>Size</TableHead>
                     <TableHead>Region</TableHead>
                     <TableHead>Last backup</TableHead>
+                    <TableHead className="w-0">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
                   </tr>
                 </thead>
                 <tbody>
@@ -223,11 +423,26 @@ function Home() {
                       <TableCell className={database.backup ? "" : "text-text-muted"}>
                         {database.backup ?? "Never"}
                       </TableCell>
+                      <TableCell className="px-2">
+                        <DatabaseMenu
+                          name={database.name}
+                          onBackup={() =>
+                            onChange(
+                              databases.map((other) =>
+                                other === database ? { ...other, backup: "Just now" } : other,
+                              ),
+                            )
+                          }
+                          onDelete={() =>
+                            onChange(databases.filter((other) => other !== database))
+                          }
+                        />
+                      </TableCell>
                     </TableRow>
                   ))}
                   {found.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-text-muted">
+                      <TableCell colSpan={6} className="text-text-muted">
                         No database matches “{search}”.
                       </TableCell>
                     </TableRow>
@@ -384,13 +599,14 @@ function Explorer({ database }: { database: string }) {
 
 export function DatabaseExample() {
   const path = usePath();
-  const database = databases.find(({ name }) => path === `/database/${name}`);
+  const [list, setList] = useState<Database[]>(databases);
+  const database = list.find(({ name }) => path === `/database/${name}`);
   return (
     <Layout>
       {database ? (
         <Explorer key={database.name} database={database.name} />
       ) : (
-        <Home />
+        <Home databases={list} onChange={setList} />
       )}
     </Layout>
   );

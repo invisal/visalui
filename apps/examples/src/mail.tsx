@@ -3,13 +3,17 @@ import {
   Airplane20Regular,
   Archive16Regular,
   Archive20Regular,
+  ArrowForward16Regular,
   ArrowReply16Regular,
   Delete16Regular,
   Delete20Regular,
   Drafts20Regular,
   MailInbox20Filled,
   MailInbox20Regular,
+  MailUnread16Regular,
+  MoreHorizontal16Regular,
   People20Regular,
+  Print16Regular,
   Receipt20Regular,
   Send20Regular,
 } from "@fluentui/react-icons";
@@ -19,6 +23,7 @@ import {
   LayoutBody,
   LayoutContent,
   LayoutHeader,
+  Menu,
   Sidebar,
   SidebarItem,
   SidebarSeparator,
@@ -174,6 +179,19 @@ export function MailExample() {
               <Button variant="ghost" size="icon" aria-label="Delete">
                 <Delete16Regular />
               </Button>
+              <Menu.Root>
+                <Menu.Trigger variant="ghost" size="icon" aria-label="More actions">
+                  <MoreHorizontal16Regular />
+                </Menu.Trigger>
+                <Menu.Content align="end">
+                  <Menu.Item icon={<ArrowForward16Regular />}>Forward</Menu.Item>
+                  <Menu.Item icon={<MailUnread16Regular />}>Mark as unread</Menu.Item>
+                  <Menu.Separator />
+                  <Menu.Item icon={<Print16Regular />} onClick={() => print()}>
+                    Print
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Root>
               <ThemeSwitcher />
             </LayoutHeader>
             <LayoutBody key={selected} className="p-6">

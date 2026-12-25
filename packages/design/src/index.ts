@@ -1,8 +1,13 @@
 export * from "./components/breadcrumb";
 export * from "./components/button";
+export * from "./components/confirm";
+export * as Dialog from "./components/dialog";
 export * from "./components/dot-chart";
 export * from "./components/input";
 export * from "./components/layout";
+export * as Menu from "./components/menu";
+export * as Popover from "./components/popover";
+export * from "./components/select";
 export {
   Sidebar,
   SidebarItem,

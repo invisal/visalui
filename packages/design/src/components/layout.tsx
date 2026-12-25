@@ -53,7 +53,7 @@ export function LayoutHeader({ className, ...props }: ComponentProps<"header">) 
 export function LayoutBody({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={twMerge("min-h-0 flex-1 overflow-y-auto", className)}
+      className={twMerge("relative min-h-0 flex-1 overflow-y-auto", className)}
       {...props}
     />
   );
