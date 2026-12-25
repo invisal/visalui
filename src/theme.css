@@ -7,6 +7,7 @@
 /* In both themes the content is lighter than the sidebar, so the eye goes to it. */
 :root {
   --sidebar: oklch(0.967 0.005 250);
+  --selected: oklch(0.914 0.013 250);
   --content: oklch(1 0 0);
   --line: oklch(0.91 0.008 250);
   --text: oklch(0.25 0.018 255);
@@ -22,6 +23,7 @@
 
 .dark {
   --sidebar: oklch(0.19 0.014 255);
+  --selected: oklch(0.285 0.026 255);
   --content: oklch(0.23 0.015 255);
   --line: oklch(0.305 0.018 255);
   --text: oklch(0.93 0.008 250);
@@ -42,6 +44,7 @@
 
 @theme inline {
   --color-sidebar: var(--sidebar);
+  --color-selected: var(--selected);
   --color-content: var(--content);
   --color-line: var(--line);
   --color-text: var(--text);

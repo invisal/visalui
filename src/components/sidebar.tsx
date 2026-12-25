@@ -85,7 +85,7 @@ export function SidebarItem({
         "flex h-8 shrink-0 items-center gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
         "hover:bg-text/4 hover:text-text",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-        "aria-[current=page]:bg-text/8 aria-[current=page]:font-medium aria-[current=page]:text-text",
+        "aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-text",
         className,
       )}
       {...props}
