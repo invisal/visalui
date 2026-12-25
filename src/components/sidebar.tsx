@@ -1,8 +1,11 @@
+import { ScrollArea } from "@base-ui/react/scroll-area";
 import {
   createContext,
   useContext,
+  useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -37,24 +40,79 @@ export function SidebarProvider({
   return <SidebarContext value={state}>{children}</SidebarContext>;
 }
 
-/** 240px wide, or a 60px icon strip when collapsed. Icons do not move between the two. */
-export function Sidebar({ className, ...props }: ComponentProps<"aside">) {
+type SidebarProps = ComponentProps<"aside"> & {
+  /**
+   * What stays when collapsed: a 60px icon strip, or nothing. Use "hidden" when
+   * the icons are all alike, such as a list of tables.
+   */
+  collapse?: "icons" | "hidden";
+};
+
+/** 240px wide when open. Icons do not move while it collapses. */
+export function Sidebar({
+  collapse = "icons",
+  className,
+  children,
+  ...props
+}: SidebarProps) {
   const { id, collapsed } = useSidebar();
+  const hidden = collapse === "hidden";
   return (
     <aside
       {...props}
       id={id}
       data-collapsed={collapsed || undefined}
+      // Keeps hidden items out of reach of the keyboard and screen readers.
+      inert={hidden && collapsed}
       className={twMerge(
-        "group/sidebar flex w-60 shrink-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-3 py-4",
-        "transition-[width] duration-200 ease-out data-collapsed:w-15 motion-reduce:transition-none",
+        "group/sidebar flex w-60 shrink-0 justify-end overflow-hidden",
+        "transition-[width] duration-200 ease-out motion-reduce:transition-none",
+        // Hidden leaves 8px, the same gap the content has on its other sides.
+        hidden ? "data-collapsed:w-2" : "data-collapsed:w-15",
         className,
       )}
-    />
+    >
+      <div
+        className={twMerge(
+          "flex shrink-0 flex-col gap-3 overflow-x-hidden overflow-y-auto px-3 py-4",
+          hidden
+            ? "w-60 transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0 motion-reduce:transition-none"
+            : "w-full",
+        )}
+      >
+        {children}
+      </div>
+    </aside>
   );
 }
 
-type SidebarItemProps = Omit<ComponentProps<"a">, "children"> & {
+/**
+ * A long group that scrolls by itself, so the groups around it stay in view.
+ * It is only as tall as its items until space runs out. The scrollbar floats
+ * over the edge and shows on hover.
+ */
+export function SidebarScroll({ children }: { children: ReactNode }) {
+  return (
+    <ScrollArea.Root className="relative -mx-3 flex min-h-24 shrink flex-col">
+      <ScrollArea.Viewport
+        className="min-h-0 overscroll-contain px-3 outline-none"
+        style={{
+          // Fades whichever edge has more items beyond it.
+          maskImage: `linear-gradient(to bottom,
+            transparent, black min(24px, var(--scroll-area-overflow-y-start, 0px)),
+            black calc(100% - min(24px, var(--scroll-area-overflow-y-end, 0px))), transparent)`,
+        }}
+      >
+        {children}
+      </ScrollArea.Viewport>
+      <ScrollArea.Scrollbar className="flex w-2 justify-center py-1 opacity-0 transition-opacity data-hovering:opacity-100 data-scrolling:opacity-100">
+        <ScrollArea.Thumb className="w-1 rounded-full bg-text/25 hover:bg-text/40" />
+      </ScrollArea.Scrollbar>
+    </ScrollArea.Root>
+  );
+}
+
+type SidebarItemProps = Omit<ComponentProps<"a">, "children" | "ref"> & {
   /** Shown at 20px, so use an icon drawn for that size. */
   icon: ReactNode;
   /** Replaces icon while active, usually its filled version. */
@@ -75,14 +133,19 @@ export function SidebarItem({
   ...props
 }: SidebarItemProps) {
   const { collapsed } = useSidebar();
+  const ref = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [active]);
   const fade =
     "transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0 motion-reduce:transition-none";
   return (
     <a
+      ref={ref}
       aria-current={active ? "page" : undefined}
       title={collapsed ? label : undefined}
       className={twMerge(
-        "flex h-8 shrink-0 items-center gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
+        "flex h-8 shrink-0 scroll-my-7 items-center gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
         "hover:bg-text/4 hover:text-text",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
         "aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-text",

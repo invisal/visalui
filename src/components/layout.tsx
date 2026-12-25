@@ -56,3 +56,16 @@ export function LayoutBody({ className, ...props }: ComponentProps<"div">) {
     />
   );
 }
+
+/** Stays in place under LayoutBody. For row counts, paging and status. */
+export function LayoutFooter({ className, ...props }: ComponentProps<"footer">) {
+  return (
+    <footer
+      className={twMerge(
+        "flex h-9 shrink-0 items-center gap-2 border-t border-line px-4 text-xs text-text-muted",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
