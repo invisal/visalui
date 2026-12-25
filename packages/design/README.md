@@ -46,6 +46,12 @@ import {
 </div>;
 ```
 
+With a router, give links its own link component, so the page does not reload:
+
+```tsx
+<SidebarItem render={<Link to="/sent" />} icon={<SendIcon />} label="Sent" />
+```
+
 Icons come from `@fluentui/react-icons`: 20px in navigation, 16px in buttons.
 
 ## Dialogs
@@ -71,10 +77,25 @@ Icons come from `@fluentui/react-icons`: 20px in navigation, 16px in buttons.
 </Dialog.Root>
 ```
 
+If `onAction` throws, the form says "Something went wrong. Try again." and the
+error goes to the console. Return a message to say something better.
+
+For several forms in one dialog, leave `onAction` off `Dialog.Root` and put a
+`Form.Root` for each in the body.
+
 For a yes or no question, `confirm` works from any event handler:
 
 ```tsx
 if (await confirm({ title: "Delete blog?", action: "Delete", danger: true })) remove();
+```
+
+## Toasts
+
+`toast` also works from anywhere, with nothing to set up first:
+
+```tsx
+toast("Moved to Archive", { action: "Undo", onAction: () => moveBack() });
+save().catch((error) => toast.error(error.message)); // stays until closed
 ```
 
 ## Dark mode
@@ -90,3 +111,11 @@ remembers it. Put this in `<head>`, so a dark page never flashes white:
   document.documentElement.classList.toggle("dark", theme === "dark");
 </script>
 ```
+
+If your Content-Security-Policy blocks inline scripts, put the same code in a file
+that is served as it is, such as `public/theme.js`, and load it in `<head>` with
+`<script src="/theme.js"></script>`. Without `defer` or `type="module"`, which
+would run it too late.
+
+For a settings page, `useTheme()` and `setTheme("light" | "dark" | "system")` give
+all three choices.

@@ -32,7 +32,9 @@ import {
   SplitViewBack,
   SplitViewPane,
   ThemeSwitcher,
+  toast,
 } from "@visaldb/design";
+import { useState } from "react";
 import { goBack, linkTo, usePath } from "./navigation";
 
 const emails = [
@@ -114,13 +116,27 @@ export function MailExample() {
   // "/email" is the list, and "/email/2" an open email. With room for both, the
   // list opens the first email.
   const [, , open] = usePath().split("/");
-  const selected = Number(open) in emails ? Number(open) : 0;
-  const email = emails[selected];
+  const [archived, setArchived] = useState<number[]>([]);
+  const inbox = emails
+    .map((item, index) => ({ ...item, index }))
+    .filter((item) => !archived.includes(item.index));
+  // Once it is archived, the next one takes its place.
+  const wanted = Number(open) in emails ? Number(open) : 0;
+  const email = inbox.find((item) => item.index >= wanted) ?? inbox.at(-1);
+
+  function archive(index: number) {
+    setArchived((all) => [...all, index]);
+    toast("Moved to Archive", {
+      action: "Undo",
+      onAction: () => setArchived((all) => all.filter((other) => other !== index)),
+    });
+  }
+
   return (
     <Layout>
       <MailSidebar />
       <LayoutContent>
-        <SplitView showing={open ? "detail" : "list"}>
+        <SplitView showing={open && !archived.includes(wanted) ? "detail" : "list"}>
           <SplitViewPane aria-label="Emails" resizable saveAs="mail-list">
             <LayoutHeader>
               <SidebarTrigger />
@@ -132,11 +148,11 @@ export function MailExample() {
             </LayoutHeader>
             <LayoutBody>
               <ul>
-                {emails.map((item, index) => (
+                {inbox.map((item) => (
                   <li key={item.subject} className="border-b border-line">
                     <a
-                      {...linkTo(`/email/${index}`)}
-                      aria-current={index === selected || undefined}
+                      {...linkTo(`/email/${item.index}`)}
+                      aria-current={item === email || undefined}
                       className="block w-full px-4 py-2.5 text-left hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:aria-[current=true]:bg-selected"
                     >
                       <span className="flex items-center gap-2">
@@ -173,7 +189,11 @@ export function MailExample() {
                 <ArrowReply16Regular />
                 Reply
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Archive" className="ml-auto">
+              <Button variant="ghost" size="icon" aria-label="Archive"
+                className="ml-auto"
+                disabled={!email}
+                onClick={() => email && archive(email.index)}
+              >
                 <Archive16Regular />
               </Button>
               <Button variant="ghost" size="icon" aria-label="Delete">
@@ -194,18 +214,20 @@ export function MailExample() {
               </Menu.Root>
               <ThemeSwitcher />
             </LayoutHeader>
-            <LayoutBody key={selected} className="p-6">
-              <article className="max-w-2xl">
-                <h2 className="text-xl font-semibold">{email.subject}</h2>
-                <p className="mt-1 text-text-muted">
-                  {email.from}, {email.time}
-                </p>
-                <div className="mt-6 space-y-4 text-base">
-                  {email.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-              </article>
+            <LayoutBody key={email?.index} className="p-6">
+              {email && (
+                <article className="max-w-2xl">
+                  <h2 className="text-xl font-semibold">{email.subject}</h2>
+                  <p className="mt-1 text-text-muted">
+                    {email.from}, {email.time}
+                  </p>
+                  <div className="mt-6 space-y-4 text-base">
+                    {email.body.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </div>
+                </article>
+              )}
             </LayoutBody>
           </SplitViewPane>
         </SplitView>

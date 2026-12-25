@@ -5,7 +5,6 @@ import {
   useState,
   type ComponentProps,
   type FormEvent,
-  type ReactNode,
 } from "react";
 import { twMerge } from "tailwind-merge";
 import { Button } from "./button";
@@ -15,6 +14,7 @@ import { Button } from "./button";
 /**
  * Nothing when it worked. Otherwise a message, or messages by the name of their
  * field, such as { name: "This name is taken." }. false fails without one.
+ * If it throws, the form says that something went wrong.
  */
 export type ActionResult = void | boolean | string | Record<string, string>;
 export type Action = (data: FormData) => ActionResult | Promise<ActionResult>;
@@ -24,6 +24,8 @@ type FormState = {
   /** About the form as a whole. Fields show their own. */
   error: string;
   fieldErrors: Record<string, string>;
+  /** Whether there is an onAction to run. */
+  active: boolean;
   submit: (event: FormEvent<HTMLFormElement>) => void;
   clearError: () => void;
 };
@@ -32,6 +34,7 @@ export const FormContext = createContext<FormState>({
   pending: false,
   error: "",
   fieldErrors: {},
+  active: false,
   submit: (event) => event.preventDefault(),
   clearError: () => {},
 });
@@ -47,6 +50,7 @@ export function useAction(onAction?: Action, onDone?: () => void): FormState {
     pending,
     error,
     fieldErrors,
+    active: !!onAction,
     clearError: () => setError(""),
     submit: async (event) => {
       event.preventDefault();
@@ -61,6 +65,10 @@ export function useAction(onAction?: Action, onDone?: () => void): FormState {
         // This also moves the focus to the first of them.
         else if (typeof result === "object") setFieldErrors(result);
         else if (result !== false) onDone?.();
+      } catch (thrown) {
+        // Its own text is for developers, so that goes to the console.
+        setError("Something went wrong. Try again.");
+        reportError(thrown);
       } finally {
         setPending(false);
       }
@@ -68,11 +76,25 @@ export function useAction(onAction?: Action, onDone?: () => void): FormState {
   };
 }
 
+type FormElementProps = Omit<
+  ComponentProps<typeof BaseForm>,
+  "action" | "className" | "errors" | "onFormSubmit" | "onSubmit"
+> & { className?: string };
+
 /** The form element for Form.Root and Dialog.Content. */
-export function FormElement(props: { className?: string; children?: ReactNode }) {
+export function FormElement({ onChange, className, ...props }: FormElementProps) {
   const { submit, clearError, fieldErrors } = useContext(FormContext);
   return (
-    <BaseForm errors={fieldErrors} onSubmit={submit} onChange={clearError} {...props} />
+    <BaseForm
+      errors={fieldErrors}
+      onSubmit={submit}
+      onChange={(event) => {
+        clearError();
+        onChange?.(event);
+      }}
+      className={twMerge("group/form", className)}
+      {...props}
+    />
   );
 }
 
@@ -86,21 +108,25 @@ export function FormError({ className }: { className?: string }) {
   );
 }
 
-/** Spaces out its fields. In a dialog, use onAction on Dialog.Root instead. */
+/**
+ * Spaces out its fields. A dialog that is one form has onAction on Dialog.Root
+ * instead. For several forms in a dialog, leave that out and use these.
+ */
 export function Root({
   onAction,
   className,
   children,
-}: {
+  ...props
+}: FormElementProps & {
   /** Runs on Form.Submit, or Enter in a field, with the fields by their name. */
   onAction: Action;
-  className?: string;
-  children?: ReactNode;
 }) {
   return (
     <FormContext value={useAction(onAction)}>
-      <FormElement className={twMerge("flex flex-col gap-4", className)}>
+      <FormElement className={twMerge("flex flex-col gap-4", className)} {...props}>
         {children}
+        {/* The Footer has its own place for it. */}
+        <FormError className="group-has-data-form-footer/form:hidden" />
       </FormElement>
     </FormContext>
   );
@@ -109,7 +135,7 @@ export function Root({
 /** The buttons. Shows the message from onAction above them. */
 export function Footer({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <div className="flex flex-col gap-4">
+    <div data-form-footer="" className="flex flex-col gap-4">
       <FormError />
       <div className={twMerge("flex gap-2", className)} {...props}>
         {children}

@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "customConditions": ["visaldb-source"],
     "types": [
       "vite/client"
     ]

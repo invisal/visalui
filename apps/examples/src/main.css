@@ -1,2 +1,2 @@
 @import "tailwindcss";
-@import "@visaldb/design/theme.css";
+@import "../../../packages/design/src/theme.css";

@@ -26,3 +26,4 @@ export * from "./components/switch";
 export * from "./components/table";
 export * from "./components/tabs";
 export * from "./components/theme-switcher";
+export * from "./components/toast";

@@ -51,6 +51,7 @@ import {
   Tabs,
   Textarea,
   ThemeSwitcher,
+  toast,
 } from "@visaldb/design";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
@@ -293,6 +294,36 @@ function Choices() {
         </Form.Root>
       </Example>
     </>
+  );
+}
+
+function Toasts() {
+  return (
+    <Example name="Plain, with an action, and an error, which stays">
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => toast("Saved")}>Save</Button>
+        <Button
+          onClick={() =>
+            toast("Moved to Archive", {
+              action: "Undo",
+              onAction: () => void toast("Moved back"),
+            })
+          }
+        >
+          Archive
+        </Button>
+        <Button onClick={() => toast.error("Could not reach the server.")}>Fail</Button>
+        <Button
+          onClick={() =>
+            toast.error("The email to Mira Sandoval was not sent, as the attachment is too large.", {
+              action: "Edit",
+            })
+          }
+        >
+          Fail, with an action
+        </Button>
+      </div>
+    </Example>
   );
 }
 
@@ -654,6 +685,7 @@ const sections = [
   ["menu", "Menu", Menus],
   ["popover", "Popover", Popovers],
   ["dialog", "Dialog", Dialogs],
+  ["toast", "Toast", Toasts],
   ["tabs", "Tabs", TabsExample],
   ["breadcrumb", "Breadcrumb", Breadcrumbs],
   ["table", "Table", Tables],

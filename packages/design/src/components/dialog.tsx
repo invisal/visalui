@@ -85,8 +85,11 @@ type ContentProps = Omit<ComponentProps<typeof BaseDialog.Popup>, "className"> &
   className?: string;
 };
 
-/** Holds a Title, a Body and a Footer. If it is too long for the screen, it scrolls. */
+/** Holds a Title, a Body and a Footer. One form, if Root has onAction. If it is too long for the screen, it scrolls. */
 export function Content({ className, children, ...props }: ContentProps) {
+  // Forms can't be inside each other, so without onAction there is room for more.
+  const { active } = useContext(FormContext);
+  const Element = active ? FormElement : "div";
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="fixed inset-0 z-30 bg-black/40 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
@@ -99,9 +102,9 @@ export function Content({ className, children, ...props }: ContentProps) {
           )}
           {...props}
         >
-          <FormElement className="not-has-data-dialog-footer:pb-5">
+          <Element className="group/form not-has-data-dialog-footer:pb-5">
             {children}
-          </FormElement>
+          </Element>
         </BaseDialog.Popup>
       </BaseDialog.Viewport>
     </BaseDialog.Portal>
@@ -133,6 +136,7 @@ export function Title({
 export function Body({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <div
+      data-dialog-body=""
       className={twMerge(
         "flex flex-col gap-4 px-5 pt-4",
         className,
@@ -140,9 +144,14 @@ export function Body({ className, children, ...props }: ComponentProps<"div">) {
       {...props}
     >
       {children}
-      <FormError />
+      <DialogError />
     </div>
   );
+}
+
+/** Not the errors of a form inside it, which shows its own. */
+function DialogError({ className }: { className?: string }) {
+  return useContext(FormContext).active ? <FormError className={className} /> : null;
 }
 
 /** Goes first in the Body. Screen readers say it after the title. */
@@ -161,25 +170,29 @@ export function Description({ className, ...props }: ComponentProps<"p">) {
  */
 export function Footer({ className, children, ...props }: ComponentProps<"div">) {
   return (
-    <div
-      data-dialog-footer=""
-      className={twMerge(
-        "sticky bottom-0 mt-5 flex justify-end border-t border-line bg-sidebar dark:border-text/16 dark:bg-popup",
-        // Like shadow-xs, but from the content onto the bar, so the content looks raised.
-        "shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.2)]",
-        className,
-      )}
-      {...props}
-    >
-      {Children.toArray(children).map((child, index) => (
-        <div
-          key={index}
-          className="flex border-l border-line p-2 dark:border-text/16 max-sm:flex-1 max-sm:first:border-l-0 max-sm:[&>button]:flex-1"
-        >
-          {child}
-        </div>
-      ))}
-    </div>
+    <>
+      {/* A short question has no Body to show it in. */}
+      <DialogError className="mx-5 mt-4 group-has-data-dialog-body/form:hidden" />
+      <div
+        data-dialog-footer=""
+        className={twMerge(
+          "sticky bottom-0 mt-5 flex justify-end border-t border-line bg-sidebar dark:border-text/16 dark:bg-popup",
+          // Like shadow-xs, but from the content onto the bar, so the content looks raised.
+          "shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.2)]",
+          className,
+        )}
+        {...props}
+      >
+        {Children.toArray(children).map((child, index) => (
+          <div
+            key={index}
+            className="flex border-l border-line p-2 dark:border-text/16 max-sm:flex-1 max-sm:first:border-l-0 max-sm:[&>button]:flex-1"
+          >
+            {child}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

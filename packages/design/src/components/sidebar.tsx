@@ -1,5 +1,7 @@
 import { Drawer } from "@base-ui/react/drawer";
+import { mergeProps } from "@base-ui/react/merge-props";
 import { ScrollArea } from "@base-ui/react/scroll-area";
+import { useRender } from "@base-ui/react/use-render";
 import { Navigation20Regular } from "@fluentui/react-icons";
 import {
   createContext,
@@ -109,7 +111,8 @@ export function Sidebar({
   if (small)
     return (
       <Drawer.Root open={open} onOpenChange={setOpen} swipeDirection="left">
-        <Drawer.Portal>
+        {/* Stays while closed, so what it loads and where it scrolled to do too. */}
+        <Drawer.Portal keepMounted>
           <Drawer.Backdrop className="fixed inset-0 z-20 bg-black/40 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0" />
           <Drawer.Viewport className="fixed inset-0 z-20 flex">
             <Drawer.Popup
@@ -228,6 +231,8 @@ type SidebarItemProps = Omit<ComponentProps<"a">, "children" | "ref"> & {
   /** Shown at the right edge, such as an unread count. */
   trailing?: ReactNode;
   active?: boolean;
+  /** Your router's link, such as render={<Link to="/sent" />}. */
+  render?: useRender.RenderProp;
 };
 
 export function SidebarItem({
@@ -236,10 +241,11 @@ export function SidebarItem({
   label,
   trailing,
   active = false,
+  render,
   className,
   ...props
 }: SidebarItemProps) {
-  const { collapsed } = useSidebar();
+  const { collapsed, open } = useSidebar();
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     // Not scrollIntoView, which would also scroll the page around the sidebar.
@@ -249,23 +255,11 @@ export function SidebarItem({
     const view = list.getBoundingClientRect();
     if (item.top < view.top) list.scrollTop -= view.top - item.top;
     else if (item.bottom > view.bottom) list.scrollTop += item.bottom - view.bottom;
-  }, [active]);
+  }, [active, open]);
   const fade =
     "transition-opacity duration-200 group-data-collapsed/sidebar:opacity-0 motion-reduce:transition-none";
-  return (
-    <a
-      ref={ref}
-      aria-current={active ? "page" : undefined}
-      title={collapsed ? label : undefined}
-      className={twMerge(
-        "flex h-8 shrink-0 scroll-my-7 items-center max-md:h-11 gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
-        "hover:bg-text/4 hover:text-text",
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
-        "aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-text",
-        className,
-      )}
-      {...props}
-    >
+  const content = (
+    <>
       <span aria-hidden="true" className="grid shrink-0 [&>svg]:size-5">
         {active ? activeIcon : icon}
       </span>
@@ -273,8 +267,28 @@ export function SidebarItem({
       {trailing != null && (
         <span className={twMerge("text-xs font-normal text-text-muted tabular-nums", fade)}>{trailing}</span>
       )}
-    </a>
+    </>
   );
+  return useRender({
+    defaultTagName: "a",
+    render,
+    ref,
+    props: mergeProps<"a">(
+      {
+        "aria-current": active ? "page" : undefined,
+        title: collapsed ? label : undefined,
+        className: twMerge(
+          "flex h-8 shrink-0 scroll-my-7 items-center max-md:h-11 gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
+          "hover:bg-text/4 hover:text-text",
+          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+          "aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-text",
+          className,
+        ),
+        children: content,
+      },
+      props,
+    ),
+  });
 }
 
 const skeletonWidths = ["w-20", "w-28", "w-16", "w-24"];
