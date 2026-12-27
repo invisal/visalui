@@ -13,7 +13,7 @@ const examples = import.meta.glob<ComponentType>(["./docs/*/*.tsx", "!**/syntax.
   eager: true,
   import: "default",
 });
-type Source = { code: string; html: string };
+export type Source = { code: string; html: string };
 /** From the plugin in vite.config.ts. */
 const sources = import.meta.glob<Source>("./docs/*/*.tsx", {
   eager: true,
@@ -53,7 +53,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function Code({ source }: { source: Source }) {
+export function Code({ source }: { source: Source }) {
   return (
     // Side by side, so the button never covers the code.
     <div className="flex items-start bg-sidebar">

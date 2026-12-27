@@ -855,6 +855,7 @@ export function ComponentsPage() {
         <nav aria-label="Examples" className="flex flex-col gap-0.5">
           <SidebarItem href="/database" icon={<Folder20Regular />} label="Database" />
           <SidebarItem href="/email" icon={<Folder20Regular />} label="Email" />
+          <SidebarItem href="/page" icon={<Folder20Regular />} label="DatabasePage" />
         </nav>
       </Sidebar>
       <LayoutContent>

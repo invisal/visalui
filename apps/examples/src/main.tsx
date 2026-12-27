@@ -3,9 +3,10 @@ import { createRoot } from "react-dom/client";
 import { ComponentsPage } from "./components";
 import { DatabaseExample } from "./database";
 import { MailExample } from "./mail";
+import { PageLayoutExample } from "./page-layout";
 import "./main.css";
 
-const examples = { email: MailExample, components: ComponentsPage };
+const examples = { email: MailExample, components: ComponentsPage, page: PageLayoutExample };
 const [, name] = location.pathname.split("/");
 const Example = examples[name as keyof typeof examples] ?? DatabaseExample;
 
