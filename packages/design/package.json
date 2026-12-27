@@ -1,6 +1,6 @@
 {
   "name": "@visaldb/design",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "React components and a Tailwind CSS theme for calm, dense apps.",
   "license": "MIT",
   "type": "module",
