@@ -1,6 +1,6 @@
 import { Ram16Regular, VehicleTruckProfile16Regular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
-import { DotChart, type DotPoint, Tab, TabList, TabPanel, Tabs } from "@visaldb/design";
+import { Card, DotChart, type DotPoint, Tab, TabList, TabPanel, Tabs } from "@visaldb/design";
 import { FlushDemo } from "./flush-demo";
 
 const limit = 8;
@@ -71,7 +71,7 @@ export function OverviewBanner() {
   return (
     <div className="mx-auto max-w-6xl px-6 pt-6">
       {/* The card has its own bottom edge, so the view's line is tucked under it. */}
-      <div className="overflow-hidden rounded-lg border border-line-strong shadow-xs [&_[role=tabpanel]>:first-child]:-mb-px">
+      <Card className="[&_[role=tabpanel]>:first-child]:-mb-px">
         <Tabs defaultValue="memory" className="@container flex-none">
           <TabList aria-label="Overview">
             <Tab value="memory" icon={<Ram16Regular />} label="Memory" />
@@ -88,7 +88,7 @@ export function OverviewBanner() {
             <FlushDemo />
           </TabPanel>
         </Tabs>
-      </div>
+      </Card>
     </div>
   );
 }

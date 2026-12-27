@@ -14,6 +14,7 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
+  Card,
   Checkbox,
   confirm,
   Dialog,
@@ -273,7 +274,7 @@ function Switches() {
   return (
     <>
       <Example name="Off, on, disabled">
-        <div className="w-full max-w-sm divide-y divide-line rounded-lg border border-line-strong">
+        <Card className="w-full max-w-sm divide-y divide-line">
           <Switch defaultChecked className="px-4 py-3" description="Every night at 03:00.">
             Back up automatically
           </Switch>
@@ -281,7 +282,7 @@ function Switches() {
           <Switch className="px-4 py-3" disabled description="Needs the Team plan.">
             Keep backups for a year
           </Switch>
-        </div>
+        </Card>
       </Example>
     </>
   );
@@ -812,7 +813,7 @@ function Overview() {
         <h2 className="border-b border-line pb-2 font-semibold">
           <a
             {...linkTo(`/components/${id}`)}
-            className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {name}
           </a>

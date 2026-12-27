@@ -158,7 +158,7 @@ export function MailExample() {
                     <a
                       {...linkTo(`/email/${item.index}`)}
                       aria-current={item === email || undefined}
-                      className="block w-full px-4 py-2.5 text-left hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:aria-[current=true]:bg-selected"
+                      className="block w-full px-4 py-2.5 text-left hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus md:aria-[current=true]:bg-selected"
                     >
                       <span className="flex items-center gap-2">
                         <span

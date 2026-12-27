@@ -280,7 +280,7 @@ export function SidebarItem({
         className: twMerge(
           "flex h-8 shrink-0 scroll-my-7 items-center max-md:h-11 gap-2.5 overflow-hidden rounded-md px-2 whitespace-nowrap text-text-muted",
           "hover:bg-text/4 hover:text-text",
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
           "aria-[current=page]:bg-sidebar-selected aria-[current=page]:font-medium aria-[current=page]:text-text",
           className,
         ),

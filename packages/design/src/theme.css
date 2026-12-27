@@ -44,7 +44,14 @@
     0 12px 32px rgb(20 30 45 / 0.16);
   /* --danger is a background. This one is readable as text. */
   --danger-text: oklch(0.52 0.19 27);
+  /* What is selected, and data in charts. */
   --accent: oklch(0.55 0.17 255);
+  /* Where the keyboard is. As dark as the text, like everything else to act on. */
+  --focus: var(--text);
+  /* Rows and cells of a DataGrid with changes that are not saved yet. Solid, as pinned cells cover others. */
+  --added: oklch(0.95 0.05 150);
+  --removed: oklch(0.94 0.04 25);
+  --changed: oklch(0.955 0.06 92);
 }
 
 .dark {
@@ -82,6 +89,10 @@
     0 0 0 1px rgb(255 255 255 / 0.13), 0 12px 32px rgb(0 0 0 / 0.5);
   --danger-text: oklch(0.75 0.14 25);
   --accent: oklch(0.7 0.14 250);
+  --focus: var(--text);
+  --added: oklch(0.31 0.05 150);
+  --removed: oklch(0.31 0.065 25);
+  --changed: oklch(0.33 0.055 92);
 }
 
 @theme {
@@ -130,6 +141,10 @@
   --shadow-popup: var(--popup-shadow);
   --color-danger-text: var(--danger-text);
   --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --color-added: var(--added);
+  --color-removed: var(--removed);
+  --color-changed: var(--changed);
 }
 
 /* Set on body, not html: Tailwind's spacing is based on the html size. */

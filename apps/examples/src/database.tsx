@@ -20,12 +20,15 @@ import {
   Table20Filled,
   Table20Regular,
 } from "@fluentui/react-icons";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
   confirm,
+  DataGrid,
+  type DataGridColumn,
+  type DataGridSelection,
   Dialog,
   Field,
   Form,
@@ -39,6 +42,7 @@ import {
   Popover,
   SearchInput,
   Select,
+  selectedRows,
   Sidebar,
   SidebarItem,
   SidebarScroll,
@@ -48,11 +52,9 @@ import {
   Tab,
   Table,
   TableCell,
-  TableCorner,
   TableFrame,
   TableHead,
   TableRow,
-  TableRowNumber,
   TabList,
   TabPanel,
   Tabs,
@@ -117,30 +119,47 @@ function FilterButton({
 
 function TableView({ name }: { name: string }) {
   const { columns, rows, count } = tables[name];
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selection, setSelection] = useState<DataGridSelection>({ active: null, ranges: [] });
+  const selected = selectedRows(selection);
+  const gridColumns = useMemo(
+    () =>
+      columns.map(
+        (column, i): DataGridColumn<(string | null)[]> => ({
+          id: column.name,
+          header: (
+            <>
+              {column.name} <span className="font-normal text-text-muted">{column.type}</span>
+            </>
+          ),
+          value: (row) => row[i],
+          numeric: column.numeric,
+          width: column.numeric ? 140 : 180,
+        }),
+      ),
+    [columns],
+  );
   const [filter, setFilter] = useState<Filter | null>(null);
   const filterColumn = columns.findIndex(({ name }) => name === filter?.column);
-  // Keeps each row's number, which the selection is based on.
-  const shown = rows
-    .map((row, index) => ({ row, index }))
-    .filter(
-      ({ row }) =>
-        !filter ||
-        (row[filterColumn] ?? "null").toLowerCase().includes(filter.text.toLowerCase()),
-    );
-  const toggle = (row: number) =>
-    setSelected((current) =>
-      current.includes(row)
-        ? current.filter((other) => other !== row)
-        : [...current, row],
-    );
+  const shown = useMemo(
+    () =>
+      rows.filter(
+        (row) =>
+          !filter ||
+          (row[filterColumn] ?? "null").toLowerCase().includes(filter.text.toLowerCase()),
+      ),
+    [rows, filter, filterColumn],
+  );
   return (
     <>
       <LayoutHeader>
         <FilterButton
           columns={columns.map(({ name }) => name)}
           filter={filter}
-          onChange={setFilter}
+          onChange={(filter) => {
+            setFilter(filter);
+            // The row numbers it points at now mean other rows.
+            setSelection({ active: null, ranges: [] });
+          }}
         />
         {selected.length > 0 && (
           <Button variant="ghost">
@@ -154,37 +173,14 @@ function TableView({ name }: { name: string }) {
         </Button>
       </LayoutHeader>
       <LayoutBody>
-        <Table variant="grid">
-          <thead>
-            <tr>
-              <TableCorner />
-              {columns.map((column) => (
-                <TableHead key={column.name} numeric={column.numeric}>
-                  {column.name}{" "}
-                  <span className="font-normal text-text-muted">{column.type}</span>
-                </TableHead>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map(({ row, index }) => (
-              <TableRow key={index} selected={selected.includes(index)}>
-                <TableRowNumber
-                  aria-label={`Select row ${index + 1}`}
-                  aria-pressed={selected.includes(index)}
-                  onClick={() => toggle(index)}
-                >
-                  {index + 1}
-                </TableRowNumber>
-                {row.map((value, i) => (
-                  <TableCell key={columns[i].name} numeric={columns[i].numeric}>
-                    {value ?? <span className="text-text-muted italic">null</span>}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </tbody>
-        </Table>
+        <DataGrid
+          aria-label={name}
+          rows={shown}
+          columns={gridColumns}
+          rowNumbers
+          selection={selection}
+          onSelectionChange={setSelection}
+        />
       </LayoutBody>
       <LayoutFooter>
         <span className="tabular-nums">
@@ -405,7 +401,7 @@ function Home({
                       <TableCell>
                         <a
                           {...linkTo(`/database/${database.name}`)}
-                          className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="rounded-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
                           {database.name}
                         </a>

@@ -58,7 +58,7 @@ export function Tab({ icon, label, onClose, className, ...props }: TabProps) {
         className={twMerge(
           "flex items-center gap-2 pl-3 whitespace-nowrap [&>svg]:size-4 [&>svg]:shrink-0",
           onClose ? "pr-9" : "pr-3",
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
           className,
         )}
         onKeyDown={(event) => {

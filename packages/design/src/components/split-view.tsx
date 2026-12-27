@@ -182,7 +182,7 @@ function ResizeHandle({
       className={twMerge(
         // It reaches to the right only, to stay clear of the list's scrollbar.
         "absolute inset-y-0 -right-2 z-10 w-2.25 cursor-col-resize touch-none select-none outline-none max-md:hidden pointer-coarse:-right-5 pointer-coarse:w-5.25",
-        "after:absolute after:inset-y-0 after:left-0 after:w-0.75 after:transition-colors hover:after:bg-text/20 focus-visible:after:bg-accent data-dragging:after:bg-text/40",
+        "after:absolute after:inset-y-0 after:left-0 after:w-0.75 after:transition-colors hover:after:bg-text/20 focus-visible:after:bg-focus data-dragging:after:bg-text/40",
       )}
       onPointerDown={(event) => {
         if (event.button !== 0) return;

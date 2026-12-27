@@ -54,7 +54,7 @@ export function Select<T extends string>({
         className={twMerge(
           // Looks like Input, as they share forms.
           "flex h-8 pointer-coarse:h-10 w-full min-w-0 items-center gap-2 rounded-md bg-content pr-2 pl-3 text-left inset-ring inset-ring-text/30 select-none",
-          "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent aria-invalid:inset-ring-danger-text",
+          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-invalid:inset-ring-danger-text",
           "data-disabled:opacity-50",
           className,
         )}

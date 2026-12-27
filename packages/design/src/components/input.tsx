@@ -7,7 +7,9 @@ import { twMerge } from "tailwind-merge";
 const control = [
   "w-full min-w-0 rounded-md bg-content px-3 inset-ring inset-ring-text/30",
   "placeholder:text-text-muted placeholder:opacity-100",
-  "focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent",
+  // As thick as the ring of a button, but drawn inside, so it never spills on a
+  // neighbour in a ControlGroup.
+  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
   "aria-invalid:inset-ring-danger-text aria-invalid:focus-visible:outline-danger-text",
   "disabled:opacity-50",
   // iPhones zoom the page when a focused input has text under 16px.

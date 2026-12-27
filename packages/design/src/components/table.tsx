@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { twMerge } from "tailwind-merge";
+import { Card } from "./card";
 
 type TableProps = ComponentProps<"table"> & {
   /** "grid" is for raw data: column lines, row numbers and monospace values. */
@@ -25,12 +26,12 @@ export function Table({ variant = "list", className, ...props }: TableProps) {
   );
 }
 
-/** Detaches a table from the page edges. For overview pages with other content around it. */
+/** A Card for a table, which scrolls sideways in it. For overview pages with other content around it. */
 export function TableFrame({ className, ...props }: ComponentProps<"div">) {
   return (
-    <div
+    <Card
       className={twMerge(
-        "overflow-x-auto rounded-lg border border-line-strong shadow-xs",
+        "overflow-x-auto",
         "[&_th]:bg-sidebar",
         // Lines inside are lighter than the frame, which closes the outer edges.
         "[&_:is(th,td)]:border-r [&_:is(th,td)]:border-line-strong/60",
@@ -118,7 +119,7 @@ export function TableRowNumber({
         className={twMerge(
           "block h-8.5 w-full min-w-12 px-3 text-right text-xs text-text-muted tabular-nums hover:text-text",
           "group-data-selected/row:text-text",
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
+          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
           className,
         )}
         {...props}

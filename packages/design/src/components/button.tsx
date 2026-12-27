@@ -35,9 +35,11 @@ export function Button({
   return (
     <button
       type={type}
+      // For ControlGroup, which draws a line between two solid buttons.
+      data-variant={variant}
       className={twMerge(
         "inline-flex shrink-0 align-middle items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap select-none",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         "disabled:pointer-events-none disabled:opacity-50",
         "[&>svg]:size-4 [&>svg]:shrink-0",
         variants[variant],

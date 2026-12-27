@@ -61,7 +61,7 @@ export function Slider({
             aria-describedby={describedBy}
             getAriaValueText={(_, value) => formatValue(value)}
             // Its own color and shadow, as Button's hardly show on something this small.
-            className="size-5 rounded-full bg-knob shadow-knob outline-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="size-5 rounded-full bg-knob shadow-knob outline-focus has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           />
         </BaseSlider.Track>
       </BaseSlider.Control>

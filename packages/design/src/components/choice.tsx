@@ -18,7 +18,7 @@ export const InField = createContext(false);
 
 /** Off is an outline, like Input, as it is waiting to be filled in. On is solid, like Button. */
 export const box =
-  "relative shrink-0 bg-content inset-ring inset-ring-text/40 outline-none data-checked:bg-primary data-checked:inset-ring-0 data-indeterminate:bg-primary data-indeterminate:inset-ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-invalid:inset-ring-danger-text";
+  "relative shrink-0 bg-content inset-ring inset-ring-text/40 outline-none data-checked:bg-primary data-checked:inset-ring-0 data-indeterminate:bg-primary data-indeterminate:inset-ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-invalid:inset-ring-danger-text";
 
 export function Choice({
   control,

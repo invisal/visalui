@@ -173,7 +173,7 @@ export function DotChart({
         role="group"
         aria-label={`${label}. Use the arrow keys to read values.`}
         // The room below is for the times.
-        className="mb-7 min-w-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-accent"
+        className="mb-7 min-w-0 flex-1 rounded-sm focus-visible:outline-2 focus-visible:outline-focus"
         onPointerMove={(event) => {
           const { left } = plot.current!.getBoundingClientRect();
           const column = Math.floor((event.clientX - left) / pitch);

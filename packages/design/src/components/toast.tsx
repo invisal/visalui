@@ -95,7 +95,7 @@ function Toasts({ onReady }: { onReady: () => void }) {
               "flex max-w-sm overflow-hidden rounded-lg bg-popup text-text shadow-popup select-none max-sm:max-w-none dark:bg-content",
               "[transform:translate(var(--toast-swipe-movement-x),var(--toast-swipe-movement-y))] transition duration-150 data-swiping:duration-0 motion-reduce:transition-none",
               "data-ending-style:opacity-0 data-starting-style:[transform:translateY(8px)] data-starting-style:opacity-0 data-limited:hidden",
-              "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
             )}
           >
             <BaseToast.Content className="flex min-h-12 min-w-0 flex-1">

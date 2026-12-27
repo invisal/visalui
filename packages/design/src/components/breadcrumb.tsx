@@ -33,7 +33,7 @@ export function BreadcrumbItem({
         className: twMerge(
           "truncate rounded-sm",
           link
-            ? "text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            ? "text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             : "font-medium",
           className,
         ),
