@@ -7,6 +7,7 @@ export * as ContextMenu from "./components/context-menu";
 export * from "./components/control-group";
 export * from "./components/data-grid";
 export * as Dialog from "./components/dialog";
+export * from "./components/doc-layout";
 export * from "./components/dot-chart";
 export * as Field from "./components/field";
 export * as Form from "./form";
@@ -14,6 +15,7 @@ export * from "./components/input";
 export * from "./components/layout";
 export * as Menu from "./components/menu";
 export * as Popover from "./components/popover";
+export * from "./components/prose";
 export * from "./components/radio";
 export * from "./components/select";
 export {
