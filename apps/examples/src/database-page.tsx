@@ -76,7 +76,8 @@ export function DatabasePage({
   const end = tail.map(sized);
   const count = (parts: typeof start) => parts.reduce((total, part) => total + part.squares, 0);
   // Whole lines, so the page ends at the right edge. Free space takes what is left.
-  const rows = Math.ceil(Math.max(size / unit, count(start) + count(end)) / (columns || 1));
+  // None until the width is known, or the page would be very tall for a moment.
+  const rows = columns && Math.ceil(Math.max(size / unit, count(start) + count(end)) / columns);
 
   /** One piece for each line a part is on. */
   const pieces = (parts: typeof start, from: number) =>
