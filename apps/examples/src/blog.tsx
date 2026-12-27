@@ -1,20 +1,15 @@
 import {
-  DocBrand,
   DocFooter,
-  DocHeader,
   DocLayout,
   DocMain,
-  DocNav,
-  DocNavItem,
   DocSidebar,
   DocSidebarGroup,
   DocSidebarItem,
-  DocSidebarTrigger,
   Prose,
-  ThemeSwitcher,
 } from "@visaldb/design";
-import { DatabasePage, type PagePart } from "./database-page";
-import { RowEncoding, type RowGroup } from "./row-encoding";
+import { DatabasePage, type PagePart } from "./illustrations/database-page";
+import { RowEncoding, type RowGroup } from "./illustrations/row-encoding";
+import { SiteHeader } from "./site-header";
 
 /* An article: a title, sections of text, and drawings between them. Prose styles the tags. */
 
@@ -46,20 +41,7 @@ const subtleGroup = (group: RowGroup): RowGroup => ({ ...group, fields: subtle(g
 export function BlogExample() {
   return (
     <DocLayout>
-      <DocHeader>
-        <DocSidebarTrigger />
-        <DocBrand>
-          <a href="/blog">Visal</a>
-        </DocBrand>
-        <DocNav>
-          <DocNavItem href="/blog" active>
-            Blog
-          </DocNavItem>
-          <DocNavItem href="/components">Components</DocNavItem>
-          <DocNavItem href="/database">Dashboard</DocNavItem>
-        </DocNav>
-        <ThemeSwitcher className="ml-auto" />
-      </DocHeader>
+      <SiteHeader active="/blog" />
       <DocSidebar aria-label="Articles">
         <DocSidebarGroup label="How storage works">
           <DocSidebarItem href="#">A file of pages</DocSidebarItem>

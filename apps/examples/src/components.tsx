@@ -856,8 +856,7 @@ export function ComponentsPage() {
           <SidebarItem href="/database" icon={<Folder20Regular />} label="Database" />
           <SidebarItem href="/email" icon={<Folder20Regular />} label="Email" />
           <SidebarItem href="/blog" icon={<Folder20Regular />} label="Blog" />
-          <SidebarItem href="/page" icon={<Folder20Regular />} label="DatabasePage" />
-          <SidebarItem href="/row" icon={<Folder20Regular />} label="RowEncoding" />
+          <SidebarItem href="/illustrations" icon={<Folder20Regular />} label="Illustrations" />
         </nav>
       </Sidebar>
       <LayoutContent>
